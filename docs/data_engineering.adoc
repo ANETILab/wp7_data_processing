@@ -181,6 +181,36 @@ xref:partition_stats[] shows some descriptive about the number of records and un
 | max        | 16702601          | 6765
 |===================================================
 
+=== Sanity checks
+
+The mobility data is checked against duplicated pings.
+A ping is considered duplicated, or replayed when a device has appearances when the time (HH:MM:SS) and the latitude/longitude pair is the same, however the date differs.
+The location uses seven decimals, which could represent 11.1 mm at the Equator cite:[enwiki:1339225051].
+See a comparison table about the precison at the link:https://en.wikipedia.org/wiki/Decimal_degrees#Precision[Wikipedia].
+
+For checking for duplicated pings, I also considered the location method column of the raw data, whocg could be either _gps_, _fused_, _wifi_, or _cell_.
+The rational behind this is wifi or cell methods could, in theory, cause locations duplicates as the geographic location is not supposed to change (mnuch).
+On the other hand, the geographic location _and_ the time should not really be duplicated, specifically not for trajectories (set of pings).
+xref:by_location_method[] shows the distribution of duplicated by location method.
+It cannot be said that one type is responsible for the duplicates.
+I thought is might be interesting to see if there is some connection by the device_aid_type (OS), but there isn't (xref:by_os_type[]).
+
+.Duplicated pings by location method.
+[cols="2,>2", options="header,unbreakable", format=csv, id="by_location_method"]
+|========================
+location_method,count
+fused,8016687
+wifi,1210
+gps,23817215
+|========================
+
+.Duplicated pings by OS type.
+[cols="2,>2", options="header,unbreakable", format=csv, id="by_os_type"]
+|========================
+device_aid_type,count
+AAID (Android),26202326
+IDFA (iOS),5632786
+|========================
 
 === Repartition by date
 
