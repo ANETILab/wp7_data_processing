@@ -212,6 +212,39 @@ AAID (Android),26202326
 IDFA (iOS),5632786
 |========================
 
+94.967% of the duplicates appears again with a difference dividable by 7.
+The day of week distribution is shown in xref:day_difference_distribution[], almost every second duplicate (47.9%) is replayed in a week.
+The 45.4% of every duplicate is replayed exactly after seven days, but 15.6% is replayed after a year.
+Although there are some duplicates after two years, this is not significant (0.06%).
+the lack of late repetition rate could be explained by the non-continguous temporal coverage (see xref:number_of_duplicates[] for a calendar overview).
+
+Because of the majority of duplicates repeaded after a seven-divisable day, 94.93% of the duplicates have the same day of week.
+The duplicates are distributed roughly evenly between the day of week (xref:repetition_by_dow[]).
+
+// .Day difference distribution.
+// image::figures/day_difference_distribution.png[id=day_difference_distribution]
+
+[cols="a,a", frame=none, grid=none, id="building_network"]
+|===
+| image::figures/day_difference_distribution.png[title="Day difference distribution", id=day_difference_distribution]
+| image::figures/repetition_by_dow.png[title="Repetition by day of week", id=repetition_by_dow]
+|===
+
+.Number of duplicates during the observation period. The daily minimum is 634, while the daily maximum is 236,810.
+image::figures/number_of_duplicates.png[id=number_of_duplicates]
+
+.Spatial distribution of the duplicates. In the whole observation area (left), and in Budapest (right). Aggregated to H3 level 8 hexagons.
+image::figures/spatial_distribution_of_duplicates.png[id=spatial_distribution_of_duplicates]
+
+Repetitions occurs on basically every day, xref:number_of_duplicates[] shows its distibution across the observation period.
+The daily minimum is 634, while the daily maximum is 236,810.
+The situation is worst in April 2025 and early May 2025, while the second half of 2025 still have duplicates, their distribution is even. 
+Considering this dataset, that could be the best quiality for date-specific analysis.
+
+The repetitions seem to follow the general spatial distribution, see xref:spatial_distribution_of_duplicates[].
+The most active area is Budapest, more specifically the downtown, and that is where the most repetition happens.
+Spatial pattern could be ruled out.
+
 === Repartition by date
 
 The reason behind partitioning the data by device IDs was to speed up the data processing, but very often the stops are required from a period but for all devices.
