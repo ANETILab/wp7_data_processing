@@ -217,6 +217,9 @@ The day of week distribution is shown in xref:day_difference_distribution[], alm
 The 45.4% of every duplicate is replayed exactly after seven days, but 15.6% is replayed after a year.
 Although there are some duplicates after two years, this is not significant (0.06%).
 the lack of late repetition rate could be explained by the non-continguous temporal coverage (see xref:number_of_duplicates[] for a calendar overview).
+The weekday holidays have in average 49830 duplicates, whereas the full weekday mean is 54101.
+The difference is
+Weekends that were counted as workdays 74708 duplicates, which in, on the other hand significantly larger not only than the overall weekend mean (47043) but also than the overall weekday mean as well (54101).
 
 Because of the majority of duplicates repeaded after a seven-divisable day, 94.93% of the duplicates have the same day of week.
 The duplicates are distributed roughly evenly between the day of week (xref:repetition_by_dow[]).
