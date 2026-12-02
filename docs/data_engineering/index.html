@@ -5,7 +5,7 @@
 
 <head>
   
-  <meta name="generator" content="Hugo 0.168.0">
+  <meta name="generator" content="Hugo 0.170.1">
   <meta name="generator-theme" content="Book Theme: https://github.com/alex-shpak/hugo-book">
 
 
@@ -148,7 +148,7 @@ model
 string
 carrier
 probably network operator">
-	<meta itemprop="wordCount" content="6557">
+	<meta itemprop="wordCount" content="7206">
 
 <title>Data Engineering • Documentation</title>
 <link rel="icon" href="/wp7_data_processing/favicon.svg" type="image/svg+xml">
@@ -464,12 +464,12 @@ In other words, the relative age is a lower limit, the devices could be even old
 <table id="relative_age" class="tableblock frame-all grid-all stretch">
 <caption class="title">Table 2. Sample records for phone’s relative age</caption>
 <colgroup>
-<col style="width: 11.1111%;"/>
-<col style="width: 11.1111%;"/>
-<col style="width: 11.1111%;"/>
-<col style="width: 22.2222%;"/>
-<col style="width: 22.2222%;"/>
-<col style="width: 22.2223%;"/>
+<col style="width: 16.6666%;"/>
+<col style="width: 16.6666%;"/>
+<col style="width: 16.6666%;"/>
+<col style="width: 16.6666%;"/>
+<col style="width: 16.6666%;"/>
+<col style="width: 16.667%;"/>
 </colgroup>
 <thead>
 <tr>
@@ -592,7 +592,143 @@ As the hash is a hexadecimal number, two digits can represent 256 different valu
 </tbody>
 </table>
 <div class="sect2">
-<h3 id="_repartition_by_date">3.1. Repartition by date</h3>
+<h3 id="_sanity_checks">3.1. Sanity checks</h3>
+<div class="paragraph">
+<p>The mobility data is checked against duplicated pings.
+A ping is considered duplicated, or replayed when a device has appearances when the time (HH:MM:SS) and the latitude/longitude pair is the same, however the date differs.
+The location uses seven decimals, which could represent 11.1 mm at the Equator <span class="citation">[<a href="#enwiki:1339225051">2</a>]</span>.
+See a comparison table about the precison at the <a href="https://en.wikipedia.org/wiki/Decimal_degrees#Precision">Wikipedia</a>.</p>
+</div>
+<div class="paragraph">
+<p><a href="#repeated_trajectory">Figure 1</a> shows the trajectory of a device on 21 January 2024 (left) another trajectory recorded on 7 March 2025.
+Considering that all the 514 pings have the same timestamp and the same coorinates but associated to a different day, it is safe to say that the trajectory is replayed.</p>
+</div>
+<div id="repeated_trajectory" class="imageblock">
+<div class="content">
+<img src="/wp7_data_processing/figures/repeated_trajectory_1022997.png" alt="repeated trajectory 1022997"/>
+</div>
+<div class="title">Figure 1. Replayed trajectory of device &#39;1022997&#39; consisting of 514 pings.</div>
+</div>
+<div class="paragraph">
+<p>For checking for duplicated pings, I also considered the location method column of the raw data, whocg could be either <em>gps</em>, <em>fused</em>, <em>wifi</em>, or <em>cell</em>.
+The rational behind this is wifi or cell methods could, in theory, cause locations duplicates as the geographic location is not supposed to change (mnuch).
+On the other hand, the geographic location <em>and</em> the time should not really be duplicated, specifically not for trajectories (set of pings).
+<a href="#by_location_method">Table 4</a> shows the distribution of duplicated by location method.
+It cannot be said that one type is responsible for the duplicates.
+I thought is might be interesting to see if there is some connection by the device_aid_type (OS), but there isn’t (<a href="#by_os_type">Table 5</a>).</p>
+</div>
+<table id="by_location_method" class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 4. Duplicated pings by location method.</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">location_method</th>
+<th class="tableblock halign-right valign-top">count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">fused</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">8016687</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">wifi</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">1210</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">gps</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">23817215</p></td>
+</tr>
+</tbody>
+</table>
+<table id="by_os_type" class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 5. Duplicated pings by OS type.</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">device_aid_type</th>
+<th class="tableblock halign-right valign-top">count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AAID (Android)</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">26202326</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IDFA (iOS)</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">5632786</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>94.967% of the duplicates appears again with a difference dividable by 7.
+The day of week distribution is shown in <a href="#day_difference_distribution">Figure 2</a>, almost every second duplicate (47.9%) is replayed in a week.
+The 45.4% of every duplicate is replayed exactly after seven days, but 15.6% is replayed after a year.
+Although there are some duplicates after two years, this is not significant (0.06%).
+the lack of late repetition rate could be explained by the non-continguous temporal coverage (see <a href="#number_of_duplicates">Figure 4</a> for a calendar overview).
+The weekday holidays have in average 49830 duplicates, whereas the full weekday mean is 54101.
+The difference is
+Weekends that were counted as workdays 74708 duplicates, which in, on the other hand significantly larger not only than the overall weekend mean (47043) but also than the overall weekday mean as well (54101).</p>
+</div>
+<div class="paragraph">
+<p>Because of the majority of duplicates repeaded after a seven-divisable day, 94.93% of the duplicates have the same day of week.
+The duplicates are distributed roughly evenly between the day of week (<a href="#repetition_by_dow">Figure 3</a>).</p>
+</div>
+<table class="tableblock frame-none grid-none stretch">
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div id="day_difference_distribution" class="imageblock">
+<div class="content">
+<img src="/wp7_data_processing/figures/day_difference_distribution.png" alt="day difference distribution"/>
+</div>
+<div class="title">Figure 2. Day difference distribution</div>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div id="repetition_by_dow" class="imageblock">
+<div class="content">
+<img src="/wp7_data_processing/figures/repetition_by_dow.png" alt="repetition by dow"/>
+</div>
+<div class="title">Figure 3. Repetition by day of week</div>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<div id="number_of_duplicates" class="imageblock">
+<div class="content">
+<img src="/wp7_data_processing/figures/number_of_duplicates.png" alt="number of duplicates"/>
+</div>
+<div class="title">Figure 4. Number of duplicates during the observation period. The daily minimum is 634, while the daily maximum is 236,810.</div>
+</div>
+<div id="spatial_distribution_of_duplicates" class="imageblock">
+<div class="content">
+<img src="/wp7_data_processing/figures/spatial_distribution_of_duplicates.png" alt="spatial distribution of duplicates"/>
+</div>
+<div class="title">Figure 5. Spatial distribution of the duplicates. In the whole observation area (left), and in Budapest (right). Aggregated to H3 level 8 hexagons.</div>
+</div>
+<div class="paragraph">
+<p>Repetitions occurs on basically every day, <a href="#number_of_duplicates">Figure 4</a> shows its distibution across the observation period.
+The daily minimum is 634, while the daily maximum is 236,810.
+The situation is worst in April 2025 and early May 2025, while the second half of 2025 still have duplicates, their distribution is even.
+Considering this dataset, that could be the best quiality for date-specific analysis.</p>
+</div>
+<div class="paragraph">
+<p>The repetitions seem to follow the general spatial distribution, see <a href="#spatial_distribution_of_duplicates">Figure 5</a>.
+The most active area is Budapest, more specifically the downtown, and that is where the most repetition happens.
+Spatial pattern could be ruled out.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_repartition_by_date">3.2. Repartition by date</h3>
 <div class="paragraph">
 <p>The reason behind partitioning the data by device IDs was to speed up the data processing, but very often the stops are required from a period but for all devices.
 Thus, the stops are repartitioned by year-month.</p>
@@ -610,11 +746,11 @@ The velocity is expressed in <em>m/s</em>.</p>
 </div>
 <div class="paragraph">
 <p>Speed between pings could be used for inferring the mode of transport.
-Walking speed typically falls between 1.10 meters per second (4.0 km/h) and 1.65 meters per second (5.9 km/h) <span class="citation">[<a href="#enwiki:1381049017">2</a>]</span>.</p>
+Walking speed typically falls between 1.10 meters per second (4.0 km/h) and 1.65 meters per second (5.9 km/h) <span class="citation">[<a href="#enwiki:1381049017">3</a>]</span>.</p>
 </div>
 <div class="paragraph">
 <p>The partitioning step (<a href="#sec:partitioning">Section 3</a>) already ordered each partition by device ID and timestamp. The distance computation implemented as a window-style operation, and the distance is calculated between the current and the previous rows.
-<a href="#speed">Table 4</a> shows a sample output.
+<a href="#speed">Table 6</a> shows a sample output.
 Three columns were added to the data in this step: i) <code>distance_m</code>: great-circle distance in meters, ii) <code>time_diff</code> time difference in seconds, and iii) <code>speed_mps</code>, the velocity in meters per second.
 The ping tables enriched by these values are saved as different parquet files, within the <code>partitioned/with_speed</code> folder.</p>
 </div>
@@ -636,7 +772,7 @@ Furthermore, the speed is calculated as a simple division with checking the inpu
 Filtering might be required when working with the speed values.</p>
 </div>
 <table id="speed" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 4. Partitioned pings extended with great-circle distance in meters, time difference in seconds and speed in m/s.</caption>
+<caption class="title">Table 6. Partitioned pings extended with great-circle distance in meters, time difference in seconds and speed in m/s.</caption>
 <colgroup>
 <col style="width: 11.1111%;"/>
 <col style="width: 22.2222%;"/>
@@ -730,13 +866,13 @@ Filtering might be required when working with the speed values.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>For WP7, we have one full year (2025), and the last three months from 2023, the two first and the last three from 2024.
-<a href="#number_of_records_dayplot">Figure 1</a> shows the activity distribution.
+<a href="#number_of_records_dayplot">Figure 6</a> shows the activity distribution.
 Summer days seems to have more activity, though May is especially busy, seems all right.
 There are also a few &#34;missing&#34; days in October 2025. There are activity, on those days (11-13), it is just much less then normally would.
 I suspect that there was some kind of service outage (at one of the providers).</p>
 </div>
 <div class="paragraph">
-<p>Next, I made the same figure, but with the number of unique devices (<a href="#number_of_unique_devices_dayplot">Figure 2</a>).
+<p>Next, I made the same figure, but with the number of unique devices (<a href="#number_of_unique_devices_dayplot">Figure 7</a>).
 During summer there are slightly more devices as expected, the end of 2025 also seems to have more devices than the previous year, which is also good, shows that the data may improving.
 The outage is observable in this Figure as expected.
 However, there is on particular day in October, which is an absolute outlier.
@@ -749,13 +885,13 @@ It is abound twenty-something, so I though it would be 23, when there was a &#34
 <div class="content">
 <img src="/wp7_data_processing/figures/number_of_records_dayplot.png" alt="number of records dayplot"/>
 </div>
-<div class="title">Figure 1. Daily record distribution</div>
+<div class="title">Figure 6. Daily record distribution</div>
 </div>
 <div id="number_of_unique_devices_dayplot" class="imageblock">
 <div class="content">
 <img src="/wp7_data_processing/figures/number_of_unique_devices_dayplot.png" alt="number of unique devices dayplot"/>
 </div>
-<div class="title">Figure 2. Number of daily device distribution</div>
+<div class="title">Figure 7. Number of daily device distribution</div>
 </div>
 </div>
 </div>
@@ -763,7 +899,7 @@ It is abound twenty-something, so I though it would be 23, when there was a &#34
 <h2 id="_horizontal_accuracy">6. Horizontal accuracy</h2>
 <div class="sectionbody">
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 5. Horizontal accuracy descriptive of 2023 months</caption>
+<caption class="title">Table 7. Horizontal accuracy descriptive of 2023 months</caption>
 <colgroup>
 <col style="width: 13.3333%;"/>
 <col style="width: 6.6666%;"/>
@@ -905,7 +1041,7 @@ It is abound twenty-something, so I though it would be 23, when there was a &#34
 </tbody>
 </table>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 6. Horizontal accuracy descriptive of 2024 months</caption>
+<caption class="title">Table 8. Horizontal accuracy descriptive of 2024 months</caption>
 <colgroup>
 <col style="width: 13.3333%;"/>
 <col style="width: 6.6666%;"/>
@@ -1070,11 +1206,11 @@ It is abound twenty-something, so I though it would be 23, when there was a &#34
 <p>As of 9 April, only the first partition (<code>00</code>) is being processed, so everything from behind this section refers only to that partition.</p>
 </div>
 <div class="paragraph">
-<p>For detecting stops, Infostop is used <span class="citation">[<a href="#aslak2020infostop">3</a>]</span>.
+<p>For detecting stops, Infostop is used <span class="citation">[<a href="#aslak2020infostop">4</a>]</span>.
 As the partitioned data is also sorted according to the Infostop requirements, the stop detection runs about two and a half minutes on partition <code>00</code>.
-After clustering the pings into stops, the data looks like <a href="#labeled_pings">Table 7</a>.
+After clustering the pings into stops, the data looks like <a href="#labeled_pings">Table 9</a>.
 We feed the whole observation period with the Infostop algorithm, then a consecutive number is associated to the stops (<code>stop_id</code>).
-Based on the <code>stop_id</code> the pings are aggregated, and the following values are calculated (<a href="#stops">Table 8</a>):</p>
+Based on the <code>stop_id</code> the pings are aggregated, and the following values are calculated (<a href="#stops">Table 10</a>):</p>
 </div>
 <div class="ulist">
 <ul>
@@ -1093,7 +1229,7 @@ Based on the <code>stop_id</code> the pings are aggregated, and the following va
 </ul>
 </div>
 <table id="labeled_pings" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 7. After infostop, the labeled places</caption>
+<caption class="title">Table 9. After infostop, the labeled places</caption>
 <colgroup>
 <col style="width: 25%;"/>
 <col style="width: 12.5%;"/>
@@ -1145,7 +1281,7 @@ Based on the <code>stop_id</code> the pings are aggregated, and the following va
 </tbody>
 </table>
 <table id="stops" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 8. After stop detection</caption>
+<caption class="title">Table 10. After stop detection</caption>
 <colgroup>
 <col style="width: 8%;"/>
 <col style="width: 8%;"/>
@@ -1225,25 +1361,41 @@ Currently, the default (v1) parameter set is like <a href="#infostop_config">Inf
 <div id="infostop_config" class="listingblock">
 <div class="title">Infostop configuration (version 1)&#34;</div>
 <div class="content">
-<pre class="rouge highlight"><code data-lang="yaml">infostop:
-  r1: 80                      # meters -- the maximum roaming distance allowed for two points within the same stay
-  r2: 80                      # meters -- the typical distance between two stays in the same destination
-  min_staying_time: 600       # seconds -- the minimum duration of a stay (10 min)
-  max_time_between: 720       # seconds -- the maximum time difference between two consecutive records for them to be considered within the same stay (12 min)
-  min_size: 2                 # minimum number of pings required inside a stop
-  distance_metric: &#34;haversine&#34;</code></pre>
+<pre class="rouge highlight"><code data-lang="yaml"><table class="linenotable"><tbody><tr><td class="linenos gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+</pre></td><td class="code"><pre><span class="na">infostop</span><span class="pi">:</span>
+  <span class="na">r1</span><span class="pi">:</span> <span class="m">80</span>                      <span class="c1"># meters -- the maximum roaming distance allowed for two points within the same stay</span>
+  <span class="na">r2</span><span class="pi">:</span> <span class="m">80</span>                      <span class="c1"># meters -- the typical distance between two stays in the same destination</span>
+  <span class="na">min_staying_time</span><span class="pi">:</span> <span class="m">600</span>       <span class="c1"># seconds -- the minimum duration of a stay (10 min)</span>
+  <span class="na">max_time_between</span><span class="pi">:</span> <span class="m">720</span>       <span class="c1"># seconds -- the maximum time difference between two consecutive records for them to be considered within the same stay (12 min)</span>
+  <span class="na">min_size</span><span class="pi">:</span> <span class="m">2</span>                 <span class="c1"># minimum number of pings required inside a stop</span>
+  <span class="na">distance_metric</span><span class="pi">:</span> <span class="s2">&#34;</span><span class="s">haversine&#34;</span>
+</pre></td></tr></tbody></table></code></pre>
 </div>
 </div>
 <div id="infostop_config_v2" class="listingblock">
 <div class="title">A stricter Infostop configuration (version 2)&#34;</div>
 <div class="content">
-<pre class="rouge highlight"><code data-lang="yaml">infostop:
-  r1: 30                      # meters -- the maximum roaming distance allowed for two points within the same stay
-  r2: 30                      # meters -- the typical distance between two stays in the same destination
-  min_staying_time: 300       # seconds -- the minimum duration of a stay (10 min)
-  max_time_between: 720       # seconds -- the maximum time difference between two consecutive records for them to be considered within the same stay (12 min)
-  min_size: 2                 # minimum number of pings required inside a stop
-  distance_metric: &#34;haversine&#34;</code></pre>
+<pre class="rouge highlight"><code data-lang="yaml"><table class="linenotable"><tbody><tr><td class="linenos gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+</pre></td><td class="code"><pre><span class="na">infostop</span><span class="pi">:</span>
+  <span class="na">r1</span><span class="pi">:</span> <span class="m">30</span>                      <span class="c1"># meters -- the maximum roaming distance allowed for two points within the same stay</span>
+  <span class="na">r2</span><span class="pi">:</span> <span class="m">30</span>                      <span class="c1"># meters -- the typical distance between two stays in the same destination</span>
+  <span class="na">min_staying_time</span><span class="pi">:</span> <span class="m">300</span>       <span class="c1"># seconds -- the minimum duration of a stay (10 min)</span>
+  <span class="na">max_time_between</span><span class="pi">:</span> <span class="m">720</span>       <span class="c1"># seconds -- the maximum time difference between two consecutive records for them to be considered within the same stay (12 min)</span>
+  <span class="na">min_size</span><span class="pi">:</span> <span class="m">2</span>                 <span class="c1"># minimum number of pings required inside a stop</span>
+  <span class="na">distance_metric</span><span class="pi">:</span> <span class="s2">&#34;</span><span class="s">haversine&#34;</span>
+</pre></td></tr></tbody></table></code></pre>
 </div>
 </div>
 </div>
@@ -1251,11 +1403,11 @@ Currently, the default (v1) parameter set is like <a href="#infostop_config">Inf
 <h3 id="_comparison">7.2. Comparison</h3>
 <div class="paragraph">
 <p>With the stricter (v2) configuration, the stop detection found stops for additional 62713 devices, and detects 28.5 million more stops, and 4.6 million more places.
-<a href="#stop_count_comparison">Table 9</a> and <a href="#place_count_comparison">Table 10</a> show the high-level comparison of the detected stops and place using <em>v1</em> and the <em>v2</em> configuration variants.
+<a href="#stop_count_comparison">Table 11</a> and <a href="#place_count_comparison">Table 12</a> show the high-level comparison of the detected stops and place using <em>v1</em> and the <em>v2</em> configuration variants.
 Note that the sum of stops (and places) are just the sum of all stops (places) of all devices, these are not distinct locations.</p>
 </div>
 <table id="stop_count_comparison" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 9. Comparing the stop counts of the devices between the two configuration of the Infostop. The sum of stops means the sum of all stops of all devices.</caption>
+<caption class="title">Table 11. Comparing the stop counts of the devices between the two configuration of the Infostop. The sum of stops means the sum of all stops of all devices.</caption>
 <colgroup>
 <col style="width: 25%;"/>
 <col style="width: 25%;"/>
@@ -1328,7 +1480,7 @@ Note that the sum of stops (and places) are just the sum of all stops (places) o
 </tbody>
 </table>
 <table id="place_count_comparison" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 10. Comparing the place counts of the devices between the two configuration of the Infostop. The sum of places means the sum of all places of all devices.</caption>
+<caption class="title">Table 12. Comparing the place counts of the devices between the two configuration of the Infostop. The sum of places means the sum of all places of all devices.</caption>
 <colgroup>
 <col style="width: 25%;"/>
 <col style="width: 25%;"/>
@@ -1404,13 +1556,13 @@ Note that the sum of stops (and places) are just the sum of all stops (places) o
 <div class="content">
 <img src="/wp7_data_processing/figures/stops/v1/stop_intervals.png" alt="stop intervals"/>
 </div>
-<div class="title">Figure 3. Stop interval distribution using the <em>v1</em> configuration.</div>
+<div class="title">Figure 8. Stop interval distribution using the <em>v1</em> configuration.</div>
 </div>
 <div id="stop_intervals_v2" class="imageblock">
 <div class="content">
 <img src="/wp7_data_processing/figures/stops/v2/stop_intervals.png" alt="stop intervals"/>
 </div>
-<div class="title">Figure 4. Stop interval distribution using the <em>v2</em> configuration.</div>
+<div class="title">Figure 9. Stop interval distribution using the <em>v2</em> configuration.</div>
 </div>
 </div>
 <div class="sect2">
@@ -1437,7 +1589,7 @@ Because vertical GPS data is so noisy, an object sitting perfectly still on a de
 <h2 id="_home_detection">8. Home detection</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>For the home detection a simple, absolute frequency-based model (illustrated in <a href="#home_detection_model">Figure 5</a>) is used, which defined home hours from 20:00 to 7:00 and the whole at weekends, and defines work hours from 9:00 to 17:00 in weekdays.
+<p>For the home detection a simple, absolute frequency-based model (illustrated in <a href="#home_detection_model">Figure 10</a>) is used, which defined home hours from 20:00 to 7:00 and the whole at weekends, and defines work hours from 9:00 to 17:00 in weekdays.
 Weekday holidays and weekend workdays are taken care of.
 Home is a hexagon, where an individual has the most stop in the home intervals, work hexagon is analogously where someone has to most stops during work-hours.</p>
 </div>
@@ -1445,38 +1597,51 @@ Home is a hexagon, where an individual has the most stop in the home intervals, 
 <div class="content">
 <img src="/wp7_data_processing/figures/home_detection_model.png" alt="home detection model" width="75%"/>
 </div>
-<div class="title">Figure 5. A simple home detection model.</div>
+<div class="title">Figure 10. A simple home detection model.</div>
 </div>
 <div id="hw_config" class="listingblock">
 <div class="title">Configuration for the home and workplace detection</div>
 <div class="content">
-<pre class="rouge highlight"><code data-lang="yaml"># HH:MM as string
-home_hours:
-  begin: &#34;20:00&#34;
-  end: &#34;07:00&#34;
-# HH:MM as string
-work_hours:
-  begin: &#34;09:00&#34;
-  end: &#34;17:00&#34;
-# YYYY-MM-DD as string
-weekday_holidays: [&#34;2023-03-15&#34;, &#34;2023-04-07&#34;, &#34;2023-04-10&#34;, &#34;2023-05-01&#34;, &#34;2023-05-29&#34;, &#34;2023-10-23&#34;, &#34;2023-11-01&#34;, &#34;2023-11-01&#34;, &#34;2023-12-25&#34;, &#34;2023-12-26&#34;, &#34;2024-01-01&#34;, &#34;2024-03-15&#34;, &#34;2024-03-29&#34;, &#34;2024-04-01&#34;, &#34;2024-05-01&#34;, &#34;2024-05-20&#34;, &#34;2024-08-19&#34;, &#34;2024-08-20&#34;, &#34;2024-10-23&#34;, &#34;2024-11-01&#34;, &#34;2024-12-24&#34;, &#34;2024-12-25&#34;, &#34;2024-12-26&#34;, &#34;2024-12-27&#34;, &#34;2025-01-01&#34;, &#34;2025-04-18&#34;, &#34;2025-04-21&#34;, &#34;2025-05-01&#34;, &#34;2025-05-02&#34;, &#34;2025-06-09&#34;, &#34;2025-08-20&#34;, &#34;2025-10-23&#34;, &#34;2025-10-24&#34;, &#34;2025-12-24&#34;, &#34;2025-12-25&#34;, &#34;2025-12-26&#34;]
-# YYYY-MM-DD as string
-weekend_workdays: [&#34;2024-08-03&#34;, &#34;2024-12-07&#34;, &#34;2024-12-14&#34;, &#34;2025-05-17&#34;, &#34;2025-10-18&#34;, &#34;2025-12-13&#34;]</code></pre>
+<pre class="rouge highlight"><code data-lang="yaml"><table class="linenotable"><tbody><tr><td class="linenos gl"><pre class="lineno"> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+</pre></td><td class="code"><pre><span class="c1"># HH:MM as string</span>
+<span class="na">home_hours</span><span class="pi">:</span>
+  <span class="na">begin</span><span class="pi">:</span> <span class="s2">&#34;</span><span class="s">20:00&#34;</span>
+  <span class="na">end</span><span class="pi">:</span> <span class="s2">&#34;</span><span class="s">07:00&#34;</span>
+<span class="c1"># HH:MM as string</span>
+<span class="na">work_hours</span><span class="pi">:</span>
+  <span class="na">begin</span><span class="pi">:</span> <span class="s2">&#34;</span><span class="s">09:00&#34;</span>
+  <span class="na">end</span><span class="pi">:</span> <span class="s2">&#34;</span><span class="s">17:00&#34;</span>
+<span class="c1"># YYYY-MM-DD as string</span>
+<span class="na">weekday_holidays</span><span class="pi">:</span> <span class="pi">[</span><span class="s2">&#34;</span><span class="s">2023-03-15&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2023-04-07&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2023-04-10&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2023-05-01&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2023-05-29&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2023-10-23&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2023-11-01&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2023-11-01&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2023-12-25&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2023-12-26&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-01-01&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-03-15&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-03-29&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-04-01&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-05-01&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-05-20&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-08-19&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-08-20&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-10-23&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-11-01&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-12-24&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-12-25&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-12-26&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-12-27&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-01-01&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-04-18&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-04-21&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-05-01&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-05-02&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-06-09&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-08-20&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-10-23&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-10-24&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-12-24&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-12-25&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-12-26&#34;</span><span class="pi">]</span>
+<span class="c1"># YYYY-MM-DD as string</span>
+<span class="na">weekend_workdays</span><span class="pi">:</span> <span class="pi">[</span><span class="s2">&#34;</span><span class="s">2024-08-03&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-12-07&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2024-12-14&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-05-17&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-10-18&#34;</span><span class="pi">,</span> <span class="s2">&#34;</span><span class="s">2025-12-13&#34;</span><span class="pi">]</span>
+</pre></td></tr></tbody></table></code></pre>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_output_schema">8.1. Output schema</h3>
 <div class="paragraph">
-<p><a href="#home_work">Table 11</a> shows the schema of the home-work detection output.
+<p><a href="#home_work">Table 13</a> shows the schema of the home-work detection output.
 The same is generated for H3 level 7 to 10.
 The <code>h3_&lt;RESOLUTION&gt;_home</code> contains a H3 ID at the given resolution, the work is analogous to the home.
 Columns <code>count_home</code> and <code>count_work</code> shows how many stops are used to determine the home and the work hexagon, respectively.
-This makes it possible to filter devices based on the &#34;certainty&#34; of the detection. <a href="#home_work_histogram_100">Figure 6</a> shows histograms for <code>home_count</code> and the <code>work_count</code> columns capped at 100.
-If there a home or work location could be determined, the values are nulls (see device ID #4 in <a href="#home_work">Table 11</a>).
+This makes it possible to filter devices based on the &#34;certainty&#34; of the detection. <a href="#home_work_histogram_100">Figure 11</a> shows histograms for <code>home_count</code> and the <code>work_count</code> columns capped at 100.
+If there a home or work location could be determined, the values are nulls (see device ID #4 in <a href="#home_work">Table 13</a>).
 When neither the home and the work location could not have determined, the device has no record in the output.</p>
 </div>
 <table id="home_work" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 11. Sample for the home and work detection output at H3 level 8.</caption>
+<caption class="title">Table 13. Sample for the home and work detection output at H3 level 8.</caption>
 <colgroup>
 <col style="width: 14.2857%;"/>
 <col style="width: 28.5714%;"/>
@@ -1528,13 +1693,13 @@ When neither the home and the work location could not have determined, the devic
 <div class="content">
 <img src="/wp7_data_processing/figures/home_work_histogram_100.png" alt="home work histogram 100" width="100%"/>
 </div>
-<div class="title">Figure 6. Histogram for the count_home and the count_work columns of the home (left), and the work (right) detection output (<a href="#home_work">Table 11</a>).</div>
+<div class="title">Figure 11. Histogram for the count_home and the count_work columns of the home (left), and the work (right) detection output (<a href="#home_work">Table 13</a>).</div>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_howde">8.2. HoWDe</h3>
 <div class="paragraph">
-<p>The home (and work) location detection algorithm introduced in <span class="citation">[<a href="#de2026howde">4</a>]</span>.</p>
+<p>The home (and work) location detection algorithm introduced in <span class="citation">[<a href="#de2026howde">5</a>]</span>.</p>
 </div>
 <div class="admonitionblock important">
 <table>
@@ -1565,28 +1730,28 @@ TBW
 <div class="content">
 <img src="/wp7_data_processing/figures/pings_stops.png" alt="pings stops"/>
 </div>
-<div class="title">Figure 7. The pings are clustered into stops.</div>
+<div class="title">Figure 12. The pings are clustered into stops.</div>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div id="stop_network" class="imageblock">
 <div class="content">
 <img src="/wp7_data_processing/figures/blocks_network_real_pos.png" alt="blocks network real pos"/>
 </div>
-<div class="title">Figure 8. Stops are connected if a device had consecutive stops in two blocks.</div>
+<div class="title">Figure 13. Stops are connected if a device had consecutive stops in two blocks.</div>
 </div></div></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>The hexagon network is analogous to the block network used in <span class="citation">[<a href="#pinter2025quantifying">5</a>]</span> (see <a href="#pings_to_stops">Figure 7</a> and <a href="#stop_network">Figure 8</a>).
+<p>The hexagon network is analogous to the block network used in <span class="citation">[<a href="#pinter2025quantifying">6</a>]</span> (see <a href="#pings_to_stops">Figure 12</a> and <a href="#stop_network">Figure 13</a>).
 Consecutive stops of a device within a day are turned into edges between hexagons (at different H3 levels between 7 and 10).
-During the construction of the hexagon network intermediate tables are saved by partition, called &#34;connections&#34;, which contains the device_id the day, the hour, the minute and for the convenience of later processing the day of week (see <a href="#connections_sample">Table 12</a>).
+During the construction of the hexagon network intermediate tables are saved by partition, called &#34;connections&#34;, which contains the device_id the day, the hour, the minute and for the convenience of later processing the day of week (see <a href="#connections_sample">Table 14</a>).
 The fourth and sixth rows mean that device 6514 had a consecutive stop between hexagon <code>891e037a14bffff</code> and <code>891e037134fffff</code> on 17 June 2025.
 The connection table contains the movements minute-level to serve as a foundation of network building.
-Using an aggregation this could aggregated to hour-level, as shown in <a href="#connections_sample2">Table 13</a>, or even further to a day-level.
+Using an aggregation this could aggregated to hour-level, as shown in <a href="#connections_sample2">Table 15</a>, or even further to a day-level.
 With the help of the <em>day of week</em> (dow) column weekdays or weekends can also be aggregated.</p>
 </div>
 <table id="connections_sample" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 12. Connections table sample</caption>
+<caption class="title">Table 14. Connections table sample</caption>
 <colgroup>
 <col style="width: 12.5%;"/>
 <col style="width: 12.5%;"/>
@@ -1673,7 +1838,7 @@ With the help of the <em>day of week</em> (dow) column weekdays or weekends can 
 </tbody>
 </table>
 <table id="connections_sample2" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 13. Connections table sample — hour-level aggregation</caption>
+<caption class="title">Table 15. Connections table sample — hour-level aggregation</caption>
 <colgroup>
 <col style="width: 14.2857%;"/>
 <col style="width: 14.2857%;"/>
@@ -1785,14 +1950,14 @@ Thus, this could be called as one-hop (or one-trip) visitation network.</p>
 <div class="content">
 <img src="/wp7_data_processing/figures/visitation_network_v2.drawio.png" alt="visitation network v2.drawio" width="50%"/>
 </div>
-<div class="title">Figure 9. Concept of the &#39;visitation network&#39;, where H is the home hexagon, W is the work hexagon, 3rd places are denoted by yellow squares with the label &#39;3&#39;</div>
+<div class="title">Figure 14. Concept of the &#39;visitation network&#39;, where H is the home hexagon, W is the work hexagon, 3rd places are denoted by yellow squares with the label &#39;3&#39;</div>
 </div>
 <div class="paragraph">
 <p>The one-hop visitation network construction builds upon the connection tables.
-Let’s consider <a href="#one_hop_connections">Table 14</a> as a starting point.</p>
+Let’s consider <a href="#one_hop_connections">Table 16</a> as a starting point.</p>
 </div>
 <table id="one_hop_connections" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 14. Hexagons connections (1 hop). Note that source and target are H3 hexagon IDs in integer format.</caption>
+<caption class="title">Table 16. Hexagons connections (1 hop). Note that source and target are H3 hexagon IDs in integer format.</caption>
 <colgroup>
 <col style="width: 18.1818%;"/>
 <col style="width: 27.2727%;"/>
@@ -1877,8 +2042,8 @@ Let’s consider <a href="#one_hop_connections">Table 14</a> as a starting point
 <div class="sect2">
 <h3 id="sec:visitation_network_aggregation">10.1. Aggregation</h3>
 <div class="paragraph">
-<p><a href="#one_hop_connections">Table 14</a> is still an intermediate state, the network is aggregated to hexagons.
-For the aggregation the weight is calculated in two ways (see <a href="#compare_weights">Table 15</a> for a comparison sample):</p>
+<p><a href="#one_hop_connections">Table 16</a> is still an intermediate state, the network is aggregated to hexagons.
+For the aggregation the weight is calculated in two ways (see <a href="#compare_weights">Table 17</a> for a comparison sample):</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">
@@ -1891,7 +2056,7 @@ For the aggregation the weight is calculated in two ways (see <a href="#compare_
 </ol>
 </div>
 <table id="compare_weights" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 15. Comparing weighting methods</caption>
+<caption class="title">Table 17. Comparing weighting methods</caption>
 <colgroup>
 <col style="width: 25%;"/>
 <col style="width: 25%;"/>
@@ -1955,17 +2120,17 @@ Also, devices were removes whose home or workplaces were detected by less than 4
 <div class="paragraph">
 <p>Let’s say user Aino lives in hexagon X, and works in hexagon Y, then her commuting info is X-Y.
 Around her home, she visits hexagons Q, and around her workplace she visits U and V.
-Then, her visitations look like <a href="#aino">Table 16</a>.</p>
+Then, her visitations look like <a href="#aino">Table 18</a>.</p>
 </div>
 <div class="paragraph">
 <p>Let’s say Otso also lives in hexagon X and works in hexagon Y, but he visits hexagon Z around his home, and hexagons U and W around his workspace.
-Then, his visitations look like <a href="#otso">Table 17</a>.</p>
+Then, his visitations look like <a href="#otso">Table 19</a>.</p>
 </div>
 <div class="paragraph">
-<p>After the aggregation, the table looks like <a href="#aggregated">Table 18</a>. The network also illustrated in <a href="#aggregated_visual">Figure 10</a>.</p>
+<p>After the aggregation, the table looks like <a href="#aggregated">Table 20</a>. The network also illustrated in <a href="#aggregated_visual">Figure 15</a>.</p>
 </div>
 <table id="aino" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 16. Aino’s visitations</caption>
+<caption class="title">Table 18. Aino’s visitations</caption>
 <colgroup>
 <col style="width: 20%;"/>
 <col style="width: 20%;"/>
@@ -2014,7 +2179,7 @@ Then, his visitations look like <a href="#otso">Table 17</a>.</p>
 </tbody>
 </table>
 <table id="otso" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 17. Otso’s visitations</caption>
+<caption class="title">Table 19. Otso’s visitations</caption>
 <colgroup>
 <col style="width: 20%;"/>
 <col style="width: 20%;"/>
@@ -2056,7 +2221,7 @@ Then, his visitations look like <a href="#otso">Table 17</a>.</p>
 </tbody>
 </table>
 <table id="aggregated" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 18. Aggregated (by unique device) commuting-aware visitations</caption>
+<caption class="title">Table 20. Aggregated (by unique device) commuting-aware visitations</caption>
 <colgroup>
 <col style="width: 20%;"/>
 <col style="width: 20%;"/>
@@ -2115,15 +2280,15 @@ Then, his visitations look like <a href="#otso">Table 17</a>.</p>
 <div class="content">
 <img src="/wp7_data_processing/figures/visitation_network_ao_eq.drawio.png" alt="visitation network ao eq.drawio" width="90%"/>
 </div>
-<div class="title">Figure 10. Illustration of the aggregated (by unique device) commuting-aware visitations of Aino and Otso.</div>
+<div class="title">Figure 15. Illustration of the aggregated (by unique device) commuting-aware visitations of Aino and Otso.</div>
 </div>
 </div>
 <div class="sect2">
 <h3 id="sec:vn_variants">10.3. Variants</h3>
 <div class="paragraph">
-<p>During the project two home detection algorithm is applied and evaluated (a simple, frequency-based and the HoWDe <span class="citation">[<a href="#de2026howde">4</a>]</span>), and both of them can rely on multiple stop detection configurations.
+<p>During the project two home detection algorithm is applied and evaluated (a simple, frequency-based and the HoWDe <span class="citation">[<a href="#de2026howde">5</a>]</span>), and both of them can rely on multiple stop detection configurations.
 Aggregation also matters, so there are multiple variants of the visitation network that can be constructed.
-These are represented in <a href="#visitation_network_variants">Figure 11</a>.
+These are represented in <a href="#visitation_network_variants">Figure 16</a>.
 Version 1 or 2 (v1 or v2 in the figure) refers to the stop detection configuration (see <a href="#sec:configuring_infostop">Section 7.1</a>).
 Visitation network is constructed for four levels (7-10) of H3, for all branch, although the figure does not denote it.</p>
 </div>
@@ -2131,25 +2296,25 @@ Visitation network is constructed for four levels (7-10) of H3, for all branch, 
 <div class="content">
 <img src="/wp7_data_processing/figures/visitation_network_variants.drawio.png" alt="visitation network variants.drawio" width="90%"/>
 </div>
-<div class="title">Figure 11. Structure of the visitation network variants. Solid arrows show the milestone 1 preference.</div>
+<div class="title">Figure 16. Structure of the visitation network variants. Solid arrows show the milestone 1 preference.</div>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_datetime_filtering">10.4. Datetime filtering</h3>
 <div class="paragraph">
-<p>Primarily to match the visitation networks to the telecom dataset, datetime filters were introduced, illustrated by <a href="#visitation_network_datetime_filters">Figure 12</a>.
+<p>Primarily to match the visitation networks to the telecom dataset, datetime filters were introduced, illustrated by <a href="#visitation_network_datetime_filters">Figure 17</a>.
 The visitations can be filtered by day of week (A-B, C shows no filter), hour (D-F), and even date range.
-For example, <a href="#visitation_network_datetime_filters">Figure 12</a>/A shows that only weekdays are considered, <a href="#visitation_network_datetime_filters">Figure 12</a>/E shows that only the first six hours of the weekends are considered.
-Note that <a href="#visitation_network_datetime_filters">Figure 12</a> shows six-hour blocks to match the telecom data, but the intervals can be selected by hour, so 13-16 or 20-21 hour intervals are also valid options.</p>
+For example, <a href="#visitation_network_datetime_filters">Figure 17</a>/A shows that only weekdays are considered, <a href="#visitation_network_datetime_filters">Figure 17</a>/E shows that only the first six hours of the weekends are considered.
+Note that <a href="#visitation_network_datetime_filters">Figure 17</a> shows six-hour blocks to match the telecom data, but the intervals can be selected by hour, so 13-16 or 20-21 hour intervals are also valid options.</p>
 </div>
 <div id="visitation_network_datetime_filters" class="imageblock">
 <div class="content">
 <img src="/wp7_data_processing/figures/visitation_network_datetime_filters.drawio.png" alt="visitation network datetime filters.drawio" width="90%"/>
 </div>
-<div class="title">Figure 12. Illustration of datetime filtering by day of week (A-C) and hour (D-F).</div>
+<div class="title">Figure 17. Illustration of datetime filtering by day of week (A-C) and hour (D-F).</div>
 </div>
 <div class="paragraph">
-<p>The <a href="#vn_config">Configuration for the visitation network</a> shows the configuration for the night hours of weekdays (<a href="#visitation_network_datetime_filters">Figure 12</a>/D).
+<p>The <a href="#vn_config">Configuration for the visitation network</a> shows the configuration for the night hours of weekdays (<a href="#visitation_network_datetime_filters">Figure 17</a>/D).
 Besides datetime, the minimum number of stops for home and work locations can be set. By default these are symmetrically 3, which means only those devices are considered for the visitation network building that had home and work location detection from at least 3 stops both locations.</p>
 </div>
 <div class="paragraph">
@@ -2158,24 +2323,43 @@ Besides datetime, the minimum number of stops for home and work locations can be
 <div id="vn_config" class="listingblock">
 <div class="title">Configuration for the visitation network</div>
 <div class="content">
-<pre class="rouge highlight"><code data-lang="yaml">stop_detection_variant: v2
-# frequency | howde
-home_detection: frequency
-filtering:
-  minimum_stops_for_home: 3
-  minimum_stops_for_work: 3
-  # as string, inclusive
-  from_date: null
-  # as string, exclusive
-  to_date: null
-  # as integer, inclusive
-  from_hour: 0
-  # as integer, exclusive
-  to_hour: 6
-  # as a list of integers from 1 to 7, where 1 is Monday
-  days_of_week: [1, 2, 3, 4, 5]
-# since filtering can be set, an output subfolder can be defined
-variant: &#34;weekdays_00_06&#34;</code></pre>
+<pre class="rouge highlight"><code data-lang="yaml"><table class="linenotable"><tbody><tr><td class="linenos gl"><pre class="lineno"> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+</pre></td><td class="code"><pre><span class="na">stop_detection_variant</span><span class="pi">:</span> <span class="s">v2</span>
+<span class="c1"># frequency | howde</span>
+<span class="na">home_detection</span><span class="pi">:</span> <span class="s">frequency</span>
+<span class="na">filtering</span><span class="pi">:</span>
+  <span class="na">minimum_stops_for_home</span><span class="pi">:</span> <span class="m">3</span>
+  <span class="na">minimum_stops_for_work</span><span class="pi">:</span> <span class="m">3</span>
+  <span class="c1"># as string, inclusive</span>
+  <span class="na">from_date</span><span class="pi">:</span> <span class="kc">null</span>
+  <span class="c1"># as string, exclusive</span>
+  <span class="na">to_date</span><span class="pi">:</span> <span class="kc">null</span>
+  <span class="c1"># as integer, inclusive</span>
+  <span class="na">from_hour</span><span class="pi">:</span> <span class="m">0</span>
+  <span class="c1"># as integer, exclusive</span>
+  <span class="na">to_hour</span><span class="pi">:</span> <span class="m">6</span>
+  <span class="c1"># as a list of integers from 1 to 7, where 1 is Monday</span>
+  <span class="na">days_of_week</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">1</span><span class="pi">,</span> <span class="nv">2</span><span class="pi">,</span> <span class="nv">3</span><span class="pi">,</span> <span class="nv">4</span><span class="pi">,</span> <span class="nv">5</span><span class="pi">]</span>
+<span class="c1"># since filtering can be set, an output subfolder can be defined</span>
+<span class="na">variant</span><span class="pi">:</span> <span class="s2">&#34;</span><span class="s">weekdays_00_06&#34;</span>
+</pre></td></tr></tbody></table></code></pre>
 </div>
 </div>
 </div>
@@ -2190,13 +2374,13 @@ So, instead the work and home locations are inferred for th whole data period, a
 </div>
 <div class="paragraph">
 <p>The daily movements are calculated based on the daily appearances in the home and work hexagons.
-Based on <a href="#hw_occurrences">Table 19</a>, let’s consider a device that has a stop at the home hexagon on 1st October and two stops at the work hexagons.
+Based on <a href="#hw_occurrences">Table 21</a>, let’s consider a device that has a stop at the home hexagon on 1st October and two stops at the work hexagons.
 As this means that the device traveled between the home and work hexagons, it commuted to work.
 On 2nd October, device number 1 has no detected stop in the home hexagon, but has a stop in the work hexagons.
 This case could be interpreted as the commuting also happened.</p>
 </div>
 <div class="paragraph">
-<p><a href="#hw_occurrences_evaluation">Table 20</a> conceptualizes with Bool algebra when commuting should be counted with a more relaxed and a stricter interpretation.
+<p><a href="#hw_occurrences_evaluation">Table 22</a> conceptualizes with Bool algebra when commuting should be counted with a more relaxed and a stricter interpretation.
 Considering fact whether the device had at least one stop in the home and work hexagons.
 The relaxed commuting cares only about stops in the work hexagon, considering that the device spends the night at home no matter what.
 The strict interpretation required a stop in the home <em>and</em> in the work hexagon as well on the same day.
@@ -2217,7 +2401,7 @@ The relaxed interpretation only considers the work hexagon, and the strict inter
 </tbody></table>
 </div>
 <table id="hw_occurrences" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 19. Sample home and work appearances</caption>
+<caption class="title">Table 21. Sample home and work appearances</caption>
 <colgroup>
 <col style="width: 20%;"/>
 <col style="width: 40%;"/>
@@ -2260,7 +2444,7 @@ The relaxed interpretation only considers the work hexagon, and the strict inter
 </tbody>
 </table>
 <table id="hw_occurrences_evaluation" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 20. Relaxed and stricter evaluation of daily commuting</caption>
+<caption class="title">Table 22. Relaxed and stricter evaluation of daily commuting</caption>
 <colgroup>
 <col style="width: 25%;"/>
 <col style="width: 25%;"/>
@@ -2304,13 +2488,13 @@ The relaxed interpretation only considers the work hexagon, and the strict inter
 </table>
 <div class="paragraph">
 <p>After collecting daily device commuting trips, the commuting edges between the home and the work hexagons can be aggregated further by date, or groups of devices.
-<a href="#daily_2025">Figure 13</a> shows the daily commuting counts in the whole observation area in 2025.</p>
+<a href="#daily_2025">Figure 18</a> shows the daily commuting counts in the whole observation area in 2025.</p>
 </div>
 <div id="daily_2025" class="imageblock">
 <div class="content">
 <img src="/wp7_data_processing/figures/strict_daily_commutings_2025.png" alt="strict daily commutings 2025"/>
 </div>
-<div class="title">Figure 13. number of daily commuting counts in 2025 — strict evaluation</div>
+<div class="title">Figure 18. number of daily commuting counts in 2025 — strict evaluation</div>
 </div>
 </div>
 </div>
@@ -2323,18 +2507,18 @@ I prefer this over other routeing engines, because it does not require to run a 
 </div>
 <div class="paragraph">
 <p>Valhalla as a routing engine can give back the route between two points in a city with directions like Google Maps, the distance of the route, the trajectory, and time required to take by the given mean of transport like walking, biking, or drivng a car.
-It can also determine isochrones, the area accessigble from a point in a given time, see <a href="#isochrones">Figure 14</a>.</p>
+It can also determine isochrones, the area accessigble from a point in a given time, see <a href="#isochrones">Figure 19</a>.</p>
 </div>
 <div id="isochrones" class="imageblock">
 <div class="content">
 <img src="/wp7_data_processing/figures/valhalla_isochrone.png" alt="valhalla isochrone" width="50%"/>
 </div>
-<div class="title">Figure 14. Areas acessible by walking</div>
+<div class="title">Figure 19. Areas acessible by walking</div>
 </div>
 <div class="paragraph">
 <p>I’ve calculated the 15-minute walking distances from the centroid of every level 8-10 hexagon for Budapest.
 To get the hexagons which are accessible in 15 minutes (by walk), one just need to select the matching hexagons with the isochrone.
-One might want only those hexagons that are completely wihtin the isochrone (<a href="#hexagons_within">Figure 15</a>), or even the intersecting ones (<a href="#hexagons_intersects">Figure 16</a>). The filled hexagon is the focal one, the black polygon is the accessible area.
+One might want only those hexagons that are completely wihtin the isochrone (<a href="#hexagons_within">Figure 20</a>), or even the intersecting ones (<a href="#hexagons_intersects">Figure 21</a>). The filled hexagon is the focal one, the black polygon is the accessible area.
 Using larger H3 levels, the <code>within</code> predicate will be insufficient because the hexagons become too large for a 15-minute walking area.</p>
 </div>
 <table class="tableblock frame-none grid-none stretch">
@@ -2348,13 +2532,13 @@ Using larger H3 levels, the <code>within</code> predicate will be insufficient b
 <div class="content">
 <img src="/wp7_data_processing/figures/hexagons_within_15min_walk.png" alt="hexagons within 15min walk"/>
 </div>
-<div class="title">Figure 15. Selecting accessible hexagons that are completely within the isochrone.</div>
+<div class="title">Figure 20. Selecting accessible hexagons that are completely within the isochrone.</div>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div id="hexagons_intersects" class="imageblock">
 <div class="content">
 <img src="/wp7_data_processing/figures/hexagons_intersects_15min_walk.png" alt="hexagons intersects 15min walk"/>
 </div>
-<div class="title">Figure 16. Selecting accessible hexagons that are touches the isochrone even a little bit.</div>
+<div class="title">Figure 21. Selecting accessible hexagons that are touches the isochrone even a little bit.</div>
 </div></div></td>
 </tr>
 </tbody>
@@ -2363,12 +2547,12 @@ Using larger H3 levels, the <code>within</code> predicate will be insufficient b
 <h3 id="manual_querying">12.1. Python example for determining the accessibile hexagons from a hexagon</h3>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="python">import geopandas as gpd
+<pre class="rouge highlight"><code data-lang="python"><span class="kn">import</span> <span class="n">geopandas</span> <span class="k">as</span> <span class="n">gpd</span>
 
-walk_area = gpd.read_file(f&#34;../data/isochrone/budapest/walk/15/8.geojson&#34;) <b class="conum">(1)</b>
-hexagons = gpd.read_file(f&#34;../data/h3/budapest/8.geojson&#34;) <b class="conum">(2)</b>
-selected = walk_area[walk_area[&#34;h3&#34;] == &#39;881e03781bfffff&#39;].geometry.values[0] <b class="conum">(3)</b>
-hexagons[hexagons[&#34;geometry&#34;].intersects(selected)] <b class="conum">(4)</b></code></pre>
+<span class="n">walk_area</span> <span class="o">=</span> <span class="n">gpd</span><span class="p">.</span><span class="nf">read_file</span><span class="p">(</span><span class="sa">f</span><span class="sh">&#34;</span><span class="s">../data/isochrone/budapest/walk/15/8.geojson</span><span class="sh">&#34;</span><span class="p">)</span> <b class="conum">(1)</b>
+<span class="n">hexagons</span> <span class="o">=</span> <span class="n">gpd</span><span class="p">.</span><span class="nf">read_file</span><span class="p">(</span><span class="sa">f</span><span class="sh">&#34;</span><span class="s">../data/h3/budapest/8.geojson</span><span class="sh">&#34;</span><span class="p">)</span> <b class="conum">(2)</b>
+<span class="n">selected</span> <span class="o">=</span> <span class="n">walk_area</span><span class="p">[</span><span class="n">walk_area</span><span class="p">[</span><span class="sh">&#34;</span><span class="s">h3</span><span class="sh">&#34;</span><span class="p">]</span> <span class="o">==</span> <span class="sh">&#39;</span><span class="s">881e03781bfffff</span><span class="sh">&#39;</span><span class="p">].</span><span class="n">geometry</span><span class="p">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <b class="conum">(3)</b>
+<span class="n">hexagons</span><span class="p">[</span><span class="n">hexagons</span><span class="p">[</span><span class="sh">&#34;</span><span class="s">geometry</span><span class="sh">&#34;</span><span class="p">].</span><span class="nf">intersects</span><span class="p">(</span><span class="n">selected</span><span class="p">)]</span> <b class="conum">(4)</b></code></pre>
 </div>
 </div>
 <div class="colist arabic">
@@ -2377,13 +2561,13 @@ hexagons[hexagons[&#34;geometry&#34;].intersects(selected)] <b class="conum">(4)
 <p>The path considers this repository and the calling Python code to be in the src folder.</p>
 </li>
 <li>
-<p>Loading the precalculated walking area polygons (<a href="#isochrones_sample">Table 21</a>).</p>
+<p>Loading the precalculated walking area polygons (<a href="#isochrones_sample">Table 23</a>).</p>
 </li>
 <li>
 <p>Filter walking area by a hexagon ID, and store the geometry (shapely.Polygon) to a variable called <code>selected</code></p>
 </li>
 <li>
-<p>Query the hexagons intersecting (<a href="#hexagons_intersects">Figure 16</a>) with the walking area. Using <code>within</code> instead of <code>intersects</code> produce output like in <a href="#hexagons_within">Figure 15</a>.</p>
+<p>Query the hexagons intersecting (<a href="#hexagons_intersects">Figure 21</a>) with the walking area. Using <code>within</code> instead of <code>intersects</code> produce output like in <a href="#hexagons_within">Figure 20</a>.</p>
 </li>
 </ol>
 </div>
@@ -2414,7 +2598,7 @@ hexagons[hexagons[&#34;geometry&#34;].intersects(selected)] <b class="conum">(4)
 </ul>
 </div>
 <table id="isochrones_sample" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 21. Sample of data/isochrones/budapest/walk/15/10.geojson. NB: geometries are shortened in the sample, consequently not valid.</caption>
+<caption class="title">Table 23. Sample of data/isochrones/budapest/walk/15/10.geojson. NB: geometries are shortened in the sample, consequently not valid.</caption>
 <colgroup>
 <col style="width: 18.1818%;"/>
 <col style="width: 9.0909%;"/>
@@ -2471,7 +2655,7 @@ Note that level 10 table is so big (152MB) that GitHub does not allow it to push
 Pandas can read gzipped csv without uncompression.</p>
 </div>
 <table id="h3_to_h3" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 22. Join table for 15-mintute walking distances (intersection) at level 8 hexagons</caption>
+<caption class="title">Table 24. Join table for 15-mintute walking distances (intersection) at level 8 hexagons</caption>
 <colgroup>
 <col style="width: 50%;"/>
 <col style="width: 50%;"/>
@@ -2592,7 +2776,7 @@ Pandas can read gzipped csv without uncompression.</p>
 <p>Some of these categories are just not provide value in a typical 15-minute city project, like <code>amenity:bench</code>, <code>amenity:waste_basket</code>, or <code>amenity:parking_space</code>. So, there is a list of amenity categories (OSM-level), that are proposed to be dropped for further analysis, called <code>data/categories_to_drop.yaml</code>.</p>
 </li>
 <li>
-<p>There is also a high-level categorization based on <span class="citation">[<a href="#abbiasov202415">6</a>]</span>, which introduces 9 categories, called essential categories (see below).</p>
+<p>There is also a high-level categorization based on <span class="citation">[<a href="#abbiasov202415">7</a>]</span>, which introduces 9 categories, called essential categories (see below).</p>
 </li>
 </ul>
 </div>
@@ -2617,7 +2801,7 @@ Pandas can read gzipped csv without uncompression.</p>
 <div class="ulist">
 <ul>
 <li>
-<p>note that <span class="citation">[<a href="#abbiasov202415">6</a>]</span> allways uses 6-digit codes, but often the shorter, direct parent can be mapped to OSM categories.</p>
+<p>note that <span class="citation">[<a href="#abbiasov202415">7</a>]</span> allways uses 6-digit codes, but often the shorter, direct parent can be mapped to OSM categories.</p>
 </li>
 </ul>
 </div>
@@ -2635,7 +2819,7 @@ Pandas can read gzipped csv without uncompression.</p>
 </ul>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 23. Amenity categories and respective NAICS codes based on from Table S1, <span class="citation">[<a href="#abbiasov202415">6</a>]</span></caption>
+<caption class="title">Table 25. Amenity categories and respective NAICS codes based on from Table S1, <span class="citation">[<a href="#abbiasov202415">7</a>]</span></caption>
 <colgroup>
 <col style="width: 33.3333%;"/>
 <col style="width: 66.6667%;"/>
@@ -3002,11 +3186,11 @@ So, the following is advised to include: <code>leisure=park</code>, <code>leisur
 <h2 id="_accessible_amenities">15. Accessible amenities</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The OSM amenities are mapped for each hexagon (level 8-10), and saved as long formatted CSVs (see <a href="#portfolio_sample">Table 24</a>).
-One with the &#34;raw&#34; OSM categories and one with the essential categories (see <a href="#essential_portfolio_sample">Table 25</a>).</p>
+<p>The OSM amenities are mapped for each hexagon (level 8-10), and saved as long formatted CSVs (see <a href="#portfolio_sample">Table 26</a>).
+One with the &#34;raw&#34; OSM categories and one with the essential categories (see <a href="#essential_portfolio_sample">Table 27</a>).</p>
 </div>
 <table id="portfolio_sample" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 24. Sample of amenitiy portfolio of level 10 hexagons, using the low-level OSM categories.</caption>
+<caption class="title">Table 26. Sample of amenitiy portfolio of level 10 hexagons, using the low-level OSM categories.</caption>
 <colgroup>
 <col style="width: 40%;"/>
 <col style="width: 40%;"/>
@@ -3073,7 +3257,7 @@ One with the &#34;raw&#34; OSM categories and one with the essential categories 
 </tbody>
 </table>
 <table id="essential_portfolio_sample" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 25. Sample of essential amenitiy portfolio of level 10 hexagons.</caption>
+<caption class="title">Table 27. Sample of essential amenitiy portfolio of level 10 hexagons.</caption>
 <colgroup>
 <col style="width: 40%;"/>
 <col style="width: 40%;"/>
@@ -3224,7 +3408,7 @@ In this document, it is referenced as <code>&lt;OUTPUT&gt;</code>, denoting vari
 <p><code>VARIANT</code> is the stop detection variant</p>
 </li>
 <li>
-<p>the connections describes a network considering the hexagons as nodes and consecutive stops (by device and day) as edges, which is comparable to the network used in <span class="citation">[<a href="#pinter2025quantifying">5</a>]</span>.</p>
+<p>the connections describes a network considering the hexagons as nodes and consecutive stops (by device and day) as edges, which is comparable to the network used in <span class="citation">[<a href="#pinter2025quantifying">6</a>]</span>.</p>
 </li>
 <li>
 <p>for computational reasons this is stored by partition</p>
@@ -3281,19 +3465,22 @@ In this document, it is referenced as <code>&lt;OUTPUT&gt;</code>, denoting vari
 <p><a id="pinter2021analyzing"></a>[1] G. Pintér and I. Felde, “Analyzing the Behavior and Financial Status of Soccer Fans from a Mobile Phone Network Perspective: Euro 2016, a Case Study,” <em>Information</em>, vol. 12, no. 11, p. 468, 2021, doi: 10.3390/info12110468.</p>
 </div>
 <div class="paragraph">
-<p><a id="enwiki:1381049017"></a>[2] Wikipedia contributors, “Preferred walking speed — Wikipedia, The Free Encyclopedia.” <a class="bare" href="https://en.wikipedia.org/w/index.php?title=Preferred_walking_speed&amp;oldid=1381049017">https://en.wikipedia.org/w/index.php?title=Preferred_walking_speed&amp;oldid=1381049017</a> , 2026.</p>
+<p><a id="enwiki:1339225051"></a>[2] Wikipedia contributors, “Decimal degrees — Wikipedia, The Free Encyclopedia.” <a class="bare" href="https://en.wikipedia.org/w/index.php?title=Decimal_degrees&amp;oldid=1339225051">https://en.wikipedia.org/w/index.php?title=Decimal_degrees&amp;oldid=1339225051</a> , 2026.</p>
 </div>
 <div class="paragraph">
-<p><a id="aslak2020infostop"></a>[3] U. Aslak and L. Alessandretti, “Infostop: Scalable stop-location detection in multi-user mobility data.” 2020.</p>
+<p><a id="enwiki:1381049017"></a>[3] Wikipedia contributors, “Preferred walking speed — Wikipedia, The Free Encyclopedia.” <a class="bare" href="https://en.wikipedia.org/w/index.php?title=Preferred_walking_speed&amp;oldid=1381049017">https://en.wikipedia.org/w/index.php?title=Preferred_walking_speed&amp;oldid=1381049017</a> , 2026.</p>
 </div>
 <div class="paragraph">
-<p><a id="de2026howde"></a>[4] De SojoSı́lvia, L. Lucchini, O. D. Langle-Chimal, S. P. Fraiberger, and L. Alessandretti, “HoWDe: A validated algorithm for Home and Work location Detection,” <em>Computers, Environment and Urban Systems</em>, vol. 126, p. 102397, 2026.</p>
+<p><a id="aslak2020infostop"></a>[4] U. Aslak and L. Alessandretti, “Infostop: Scalable stop-location detection in multi-user mobility data.” 2020.</p>
 </div>
 <div class="paragraph">
-<p><a id="pinter2025quantifying"></a>[5] G. Pintér and B. Lengyel, “Quantifying barriers of urban mobility,” <em>Cities</em>, vol. 167, p. 106322, 2025.</p>
+<p><a id="de2026howde"></a>[5] De SojoSı́lvia, L. Lucchini, O. D. Langle-Chimal, S. P. Fraiberger, and L. Alessandretti, “HoWDe: A validated algorithm for Home and Work location Detection,” <em>Computers, Environment and Urban Systems</em>, vol. 126, p. 102397, 2026.</p>
 </div>
 <div class="paragraph">
-<p><a id="abbiasov202415"></a>[6] T. Abbiasov <em>et al.</em>, “The 15-minute city quantified using human mobility data,” <em>Nature Human Behaviour</em>, vol. 8, no. 3, pp. 445–455, 2024.</p>
+<p><a id="pinter2025quantifying"></a>[6] G. Pintér and B. Lengyel, “Quantifying barriers of urban mobility,” <em>Cities</em>, vol. 167, p. 106322, 2025.</p>
+</div>
+<div class="paragraph">
+<p><a id="abbiasov202415"></a>[7] T. Abbiasov <em>et al.</em>, “The 15-minute city quantified using human mobility data,” <em>Nature Human Behaviour</em>, vol. 8, no. 3, pp. 445–455, 2024.</p>
 </div>
 </div>
 </div>
