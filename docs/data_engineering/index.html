@@ -148,7 +148,7 @@ model
 string
 carrier
 probably network operator">
-	<meta itemprop="wordCount" content="7207">
+	<meta itemprop="wordCount" content="7209">
 
 <title>Data Engineering • Documentation</title>
 <link rel="icon" href="/wp7_data_processing/favicon.svg" type="image/svg+xml">
@@ -594,6 +594,9 @@ As the hash is a hexadecimal number, two digits can represent 256 different valu
 <div class="sect2">
 <h3 id="_sanity_checks">3.1. Sanity checks</h3>
 <div class="paragraph">
+<p>tag::sanity_checks[]</p>
+</div>
+<div class="paragraph">
 <p>The mobility data is checked against duplicated pings.
 A ping is considered duplicated, or repeated when a device has appearances when the time (HH:MM:SS) and the latitude/longitude pair is the same, however the date differs.
 The location uses seven decimals, which could represent 11.1 mm at the Equator <span class="citation">[<a href="#enwiki:1339225051">2</a>]</span>.
@@ -725,6 +728,9 @@ Considering this dataset, that could be the best quiality for date-specific anal
 <p>The repetitions seem to follow the general spatial distribution, see <a href="#spatial_distribution_of_duplicates">Figure 5</a>.
 The most active area is Budapest, more specifically the downtown, and that is where the most repetition happens.
 Spatial pattern could be ruled out.</p>
+</div>
+<div class="paragraph">
+<p>end::sanity_checks[]</p>
 </div>
 </div>
 <div class="sect2">
