@@ -24,7 +24,8 @@ jobs:
                   sudo apt-get install -y ruby ruby-rubygems hugo asciidoctor ruby-rouge
                   wget -qO hugo_0.170.1_linux-amd64.deb https://github.com/gohugoio/hugo/releases/download/v0.170.1/hugo_0.170.1_linux-amd64.deb
                   sudo dpkg -i ./hugo_0.170.1_linux-amd64.deb
-                  sudo gem install asciidoctor-bibtex
+                  sudo gem install latex-decode -v 0.4.0
+                  sudo gem install asciidoctor-bibtex -v 0.9.0
 
             - name: copy files for hugo
               run: |
