@@ -19,7 +19,7 @@ jobs:
 
             - name: install dependencies
               run: |
-                  sudo apt-get install -y ruby ruby-rubygems hugo asciidoctor
+                  sudo apt-get install -y ruby ruby-rubygems hugo asciidoctor ruby-rouge
                   wget -qO hugo_0.170.1_linux-amd64.deb https://github.com/gohugoio/hugo/releases/download/v0.170.1/hugo_0.170.1_linux-amd64.deb
                   sudo dpkg -i ./hugo_0.170.1_linux-amd64.deb
                   sudo gem install asciidoctor-bibtex
