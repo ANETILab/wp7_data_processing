@@ -250,11 +250,22 @@ image::figures/spatial_distribution_of_duplicates.png[id=spatial_distribution_of
 Repetitions occurs on basically every day, xref:number_of_duplicates[] shows its distibution across the observation period.
 The daily minimum is 634, while the daily maximum is 236,810.
 The situation is worst in April 2025 and early May 2025, while the second half of 2025 still have duplicates, their distribution is even.
-Considering this dataset, that could be the best quiality for date-specific analysis.
+Considering this dataset, that could be the best quality for date-specific analysis.
 
 The repetitions seem to follow the general spatial distribution, see xref:spatial_distribution_of_duplicates[].
 The most active area is Budapest, more specifically the downtown, and that is where the most repetition happens.
 Spatial pattern could be ruled out.
+
+==== Other cities
+
+Before purchasing data for Budapest, 14-day samples for two other cities (Copenhagen and Vienna) were obtained from April 2025.
+Repeated trajectories can be found in both samples, see xref:repetition_copenhagen[] and xref:repetition_vienna[] for Copenhagen and Vienna respectively.
+
+[cols="a,a", frame=none, grid=none]
+|===
+| image::figures/repeated_trajectory_81957.png[title="Repetition in Copenhagen", id=repetition_copenhagen]
+| image::figures/repeated_trajectory_66074.png[title="Repetition in Vienna", id=repetition_vienna]
+|===
 
 end::sanity_checks[]
 
