@@ -147,7 +147,7 @@ Note that, OS can be updated on some devices. Some manufacturers like Apple and 
 In other words, the relative age is a lower limit, the devices could be even older if the OS was updated.
 
 .Sample records for phone's relative age
-[cols=">1,1,>1,^2,^2,>2", options="header,unbreakable", format=csv, id="relative_age"]
+[cols=">3,3,>3,^3,^3,>3", options="header,unbreakable", format=csv, id="relative_age"]
 |===
 device_id,OS,OS_version,last_active_day,release_date,relative_age
 8,Android,5,2025-10-24,2014-11-04,4007
@@ -184,9 +184,15 @@ xref:partition_stats[] shows some descriptive about the number of records and un
 === Sanity checks
 
 The mobility data is checked against duplicated pings.
-A ping is considered duplicated, or replayed when a device has appearances when the time (HH:MM:SS) and the latitude/longitude pair is the same, however the date differs.
+A ping is considered duplicated, or repeated when a device has appearances when the time (HH:MM:SS) and the latitude/longitude pair is the same, however the date differs.
 The location uses seven decimals, which could represent 11.1 mm at the Equator cite:[enwiki:1339225051].
-See a comparison table about the precison at the link:https://en.wikipedia.org/wiki/Decimal_degrees#Precision[Wikipedia].
+See a comparison table about the precision at the link:https://en.wikipedia.org/wiki/Decimal_degrees#Precision[Wikipedia].
+
+xref:repeated_trajectory[] shows the trajectory of a device on 21 January 2024 (left) another trajectory recorded on 7 March 2025 (right).
+Considering that all the 514 pings have the same timestamp and the same coordinates but associated to a different day, it is safe to say that the trajectory is repeated.
+
+.Repeated trajectory of device '1022997' consisting of 514 pings.
+image::figures/repeated_trajectory_1022997.png[id=repeated_trajectory]
 
 For checking for duplicated pings, I also considered the location method column of the raw data, whocg could be either _gps_, _fused_, _wifi_, or _cell_.
 The rational behind this is wifi or cell methods could, in theory, cause locations duplicates as the geographic location is not supposed to change (mnuch).
@@ -213,8 +219,8 @@ IDFA (iOS),5632786
 |========================
 
 94.967% of the duplicates appears again with a difference dividable by 7.
-The day of week distribution is shown in xref:day_difference_distribution[], almost every second duplicate (47.9%) is replayed in a week.
-The 45.4% of every duplicate is replayed exactly after seven days, but 15.6% is replayed after a year.
+The day of week distribution is shown in xref:day_difference_distribution[], almost every second duplicate (47.9%) is occurs in a week.
+The 45.4% of every duplicate is appears exactly after seven days, but 15.6% is repeated after a year.
 Although there are some duplicates after two years, this is not significant (0.06%).
 the lack of late repetition rate could be explained by the non-continguous temporal coverage (see xref:number_of_duplicates[] for a calendar overview).
 The weekday holidays have in average 49830 duplicates, whereas the full weekday mean is 54101.
@@ -227,7 +233,7 @@ The duplicates are distributed roughly evenly between the day of week (xref:repe
 // .Day difference distribution.
 // image::figures/day_difference_distribution.png[id=day_difference_distribution]
 
-[cols="a,a", frame=none, grid=none, id="building_network"]
+[cols="a,a", frame=none, grid=none]
 |===
 | image::figures/day_difference_distribution.png[title="Day difference distribution", id=day_difference_distribution]
 | image::figures/repetition_by_dow.png[title="Repetition by day of week", id=repetition_by_dow]
@@ -241,7 +247,7 @@ image::figures/spatial_distribution_of_duplicates.png[id=spatial_distribution_of
 
 Repetitions occurs on basically every day, xref:number_of_duplicates[] shows its distibution across the observation period.
 The daily minimum is 634, while the daily maximum is 236,810.
-The situation is worst in April 2025 and early May 2025, while the second half of 2025 still have duplicates, their distribution is even. 
+The situation is worst in April 2025 and early May 2025, while the second half of 2025 still have duplicates, their distribution is even.
 Considering this dataset, that could be the best quiality for date-specific analysis.
 
 The repetitions seem to follow the general spatial distribution, see xref:spatial_distribution_of_duplicates[].
