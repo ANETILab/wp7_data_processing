@@ -148,7 +148,7 @@ model
 string
 carrier
 probably network operator">
-	<meta itemprop="wordCount" content="7206">
+	<meta itemprop="wordCount" content="7207">
 
 <title>Data Engineering • Documentation</title>
 <link rel="icon" href="/wp7_data_processing/favicon.svg" type="image/svg+xml">
@@ -595,19 +595,19 @@ As the hash is a hexadecimal number, two digits can represent 256 different valu
 <h3 id="_sanity_checks">3.1. Sanity checks</h3>
 <div class="paragraph">
 <p>The mobility data is checked against duplicated pings.
-A ping is considered duplicated, or replayed when a device has appearances when the time (HH:MM:SS) and the latitude/longitude pair is the same, however the date differs.
+A ping is considered duplicated, or repeated when a device has appearances when the time (HH:MM:SS) and the latitude/longitude pair is the same, however the date differs.
 The location uses seven decimals, which could represent 11.1 mm at the Equator <span class="citation">[<a href="#enwiki:1339225051">2</a>]</span>.
-See a comparison table about the precison at the <a href="https://en.wikipedia.org/wiki/Decimal_degrees#Precision">Wikipedia</a>.</p>
+See a comparison table about the precision at the <a href="https://en.wikipedia.org/wiki/Decimal_degrees#Precision">Wikipedia</a>.</p>
 </div>
 <div class="paragraph">
-<p><a href="#repeated_trajectory">Figure 1</a> shows the trajectory of a device on 21 January 2024 (left) another trajectory recorded on 7 March 2025.
-Considering that all the 514 pings have the same timestamp and the same coorinates but associated to a different day, it is safe to say that the trajectory is replayed.</p>
+<p><a href="#repeated_trajectory">Figure 1</a> shows the trajectory of a device on 21 January 2024 (left) another trajectory recorded on 7 March 2025 (right).
+Considering that all the 514 pings have the same timestamp and the same coordinates but associated to a different day, it is safe to say that the trajectory is repeated.</p>
 </div>
 <div id="repeated_trajectory" class="imageblock">
 <div class="content">
 <img src="/wp7_data_processing/figures/repeated_trajectory_1022997.png" alt="repeated trajectory 1022997"/>
 </div>
-<div class="title">Figure 1. Replayed trajectory of device &#39;1022997&#39; consisting of 514 pings.</div>
+<div class="title">Figure 1. Repeated trajectory of device &#39;1022997&#39; consisting of 514 pings.</div>
 </div>
 <div class="paragraph">
 <p>For checking for duplicated pings, I also considered the location method column of the raw data, whocg could be either <em>gps</em>, <em>fused</em>, <em>wifi</em>, or <em>cell</em>.
@@ -669,8 +669,8 @@ I thought is might be interesting to see if there is some connection by the devi
 </table>
 <div class="paragraph">
 <p>94.967% of the duplicates appears again with a difference dividable by 7.
-The day of week distribution is shown in <a href="#day_difference_distribution">Figure 2</a>, almost every second duplicate (47.9%) is replayed in a week.
-The 45.4% of every duplicate is replayed exactly after seven days, but 15.6% is replayed after a year.
+The day of week distribution is shown in <a href="#day_difference_distribution">Figure 2</a>, almost every second duplicate (47.9%) is occurs in a week.
+The 45.4% of every duplicate is appears exactly after seven days, but 15.6% is repeated after a year.
 Although there are some duplicates after two years, this is not significant (0.06%).
 the lack of late repetition rate could be explained by the non-continguous temporal coverage (see <a href="#number_of_duplicates">Figure 4</a> for a calendar overview).
 The weekday holidays have in average 49830 duplicates, whereas the full weekday mean is 54101.
