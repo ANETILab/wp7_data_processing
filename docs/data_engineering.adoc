@@ -250,6 +250,8 @@ image::figures/spatial_distribution_of_duplicates.png[id=spatial_distribution_of
 Repetitions occurs on basically every day, xref:number_of_duplicates[] shows its distibution across the observation period.
 The daily minimum is 634, while the daily maximum is 236,810.
 The situation is worst in April 2025 and early May 2025, while the second half of 2025 still have duplicates, their distribution is even.
+For the whole observation period, the daily mean duplicates is 52188, with a standard deviation of 45910.
+From 1 July 2025, the daily mean duplicates is 13057, with a standard deviation of 4250.
 Considering this dataset, that could be the best quality for date-specific analysis.
 
 The repetitions seem to follow the general spatial distribution, see xref:spatial_distribution_of_duplicates[].
