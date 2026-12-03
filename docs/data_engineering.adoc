@@ -183,6 +183,8 @@ xref:partition_stats[] shows some descriptive about the number of records and un
 
 === Sanity checks
 
+tag::sanity_checks[]
+
 The mobility data is checked against duplicated pings.
 A ping is considered duplicated, or repeated when a device has appearances when the time (HH:MM:SS) and the latitude/longitude pair is the same, however the date differs.
 The location uses seven decimals, which could represent 11.1 mm at the Equator cite:[enwiki:1339225051].
@@ -253,6 +255,8 @@ Considering this dataset, that could be the best quiality for date-specific anal
 The repetitions seem to follow the general spatial distribution, see xref:spatial_distribution_of_duplicates[].
 The most active area is Budapest, more specifically the downtown, and that is where the most repetition happens.
 Spatial pattern could be ruled out.
+
+end::sanity_checks[]
 
 === Repartition by date
 
