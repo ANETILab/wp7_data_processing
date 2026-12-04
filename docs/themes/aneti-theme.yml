@@ -1,0 +1,23 @@
+extends: custom
+page:
+    margin: [2cm, 2.5cm, 2.5cm, 2.5cm]
+footer:
+    height: 2cm
+    recto:
+        left:
+            content: |
+                {author}
+        center:
+            content: "ANETI Lab | anetilab.org"
+        right:
+            content: |
+                {page-number}
+    verso:
+        left:
+            content: |
+                {page-number}
+        center:
+            content: "ANETI Lab | anetilab.org"
+        right:
+            content: |
+                {author}
