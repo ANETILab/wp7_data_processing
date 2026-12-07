@@ -1,0 +1,10 @@
+= Repeated trajectories in Pickwell data
+:author: Gergő Pintér
+:email: gergo.pinter@uni-corvinus.hu
+:lang: en
+:bibtex-file: references.bib
+:bibtex-style: ieee
+:xrefstyle: short
+
+[.normal]
+include::data_engineering.adoc[tag=sanity_checks,leveloffset=-2]
