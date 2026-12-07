@@ -247,12 +247,25 @@ image::figures/number_of_duplicates.png[id=number_of_duplicates]
 .Spatial distribution of the duplicates. In the whole observation area (left), and in Budapest (right). Aggregated to H3 level 8 hexagons.
 image::figures/spatial_distribution_of_duplicates.png[id=spatial_distribution_of_duplicates]
 
-Repetitions occurs on basically every day, xref:number_of_duplicates[] shows its distibution across the observation period.
+Repetitions occurs on basically every day, xref:number_of_duplicates[] shows its distribution across the observation period.
 The daily minimum is 634, while the daily maximum is 236,810.
+December 2024 and April 2025 are the most affected by duplicates compared to the daily number of activities (pings).
+xref:duplication_ratio_in_day[] shows the five most affected days.
 The situation is worst in April 2025 and early May 2025, while the second half of 2025 still have duplicates, their distribution is even.
 For the whole observation period, the daily mean duplicates is 52188, with a standard deviation of 45910.
 From 1 July 2025, the daily mean duplicates is 13057, with a standard deviation of 4250.
 Considering this dataset, that could be the best quality for date-specific analysis.
+
+.Largest daily ratio of duplicated pings.
+[cols="2,>2,>1,>2,>2,>2", options="header,unbreakable", format=csv, id="duplication_ratio_in_day"]
+|========================
+date,count,dow,records,duplicates,ratio
+2024-12-13,195767,5,5389249,42861,0.036325
+2025-04-15,236810,2,6672242,42283,0.035492
+2024-12-06,165901,5,4858294,41843,0.034148
+2025-04-17,215234,4,6475512,42039,0.033238
+2023-12-08,153490,5,4635929,43988,0.033109
+|========================
 
 The repetitions seem to follow the general spatial distribution, see xref:spatial_distribution_of_duplicates[].
 The most active area is Budapest, more specifically the downtown, and that is where the most repetition happens.
