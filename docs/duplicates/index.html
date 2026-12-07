@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en-us" dir="ltr"
+    data-theme="light"
+    data-layout="centered">
+
+<head>
+  
+  <meta name="generator" content="Hugo 0.170.1">
+  <meta name="generator-theme" content="Book Theme: https://github.com/alex-shpak/hugo-book">
+
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content=" The mobility data is checked against duplicated pings. A ping is considered duplicated, or repeated when a device has appearances when the time (HH:MM:SS) and the latitude/longitude pair is the same, however the date differs. The location uses seven decimals, which could represent 11.1 mm at the Equator [1]. See a comparison table about the precision at the Wikipedia.
+Figure 1 shows the trajectory of a device on 21 January 2024 (left) another trajectory recorded on 7 March 2025 (right). Considering that all the 514 pings have the same timestamp and the same coordinates but associated to a different day, it is safe to say that the trajectory is repeated.
+Figure 1. Repeated trajectory of device &#39;1022997&#39; consisting of 514 pings. For checking for duplicated pings, I also considered the location method column of the raw data, whocg could be either gps, fused, wifi, or cell. The rational behind this is wifi or cell methods could, in theory, cause locations duplicates as the geographic location is not supposed to change (mnuch). On the other hand, the geographic location and the time should not really be duplicated, specifically not for trajectories (set of pings). Table 1 shows the distribution of duplicated by location method. It cannot be said that one type is responsible for the duplicates. I thought is might be interesting to see if there is some connection by the device_aid_type (OS), but there isn’t (Table 2).
+Table 1. Duplicated pings by location method. location_method count fused
+8016687
+wifi
+1210
+gps
+23817215
+Table 2. Duplicated pings by OS type. device_aid_type count AAID (Android)
+26202326
+IDFA (iOS)
+5632786
+94.967% of the duplicates appears again with a difference dividable by 7. The day of week distribution is shown in Figure 2, almost every second duplicate (47.9%) is occurs in a week. The 45.4% of every duplicate is appears exactly after seven days, but 15.6% is repeated after a year. Although there are some duplicates after two years, this is not significant (0.06%). the lack of late repetition rate could be explained by the non-continguous temporal coverage (see Figure 4 for a calendar overview). The weekday holidays have in average 49830 duplicates, whereas the full weekday mean is 54101. The difference is Weekends that were counted as workdays 74708 duplicates, which in, on the other hand significantly larger not only than the overall weekend mean (47043) but also than the overall weekday mean as well (54101).
+Because of the majority of duplicates repeaded after a seven-divisable day, 94.93% of the duplicates have the same day of week. The duplicates are distributed roughly evenly between the day of week (Figure 3).
+Figure 2. Day difference distribution Figure 3. Repetition by day of week Figure 4. Number of duplicates during the observation period. The daily minimum is 634, while the daily maximum is 236,810. Figure 5. Spatial distribution of the duplicates. In the whole observation area (left), and in Budapest (right). Aggregated to H3 level 8 hexagons. Repetitions occurs on basically every day, Figure 4 shows its distribution across the observation period. The daily minimum is 634, while the daily maximum is 236,810. December 2024 and April 2025 are the most affected by duplicates compared to the daily number of activities (pings). Table 3 shows the five most affected days. The situation is worst in April 2025 and early May 2025, while the second half of 2025 still have duplicates, their distribution is even. For the whole observation period, the daily mean duplicates is 52188, with a standard deviation of 45910. From 1 July 2025, the daily mean duplicates is 13057, with a standard deviation of 4250. Considering this dataset, that could be the best quality for date-specific analysis.
+Table 3. Largest daily ratio of duplicated pings. date count dow records duplicates ratio 2024-12-13
+195767
+5
+5389249
+42861
+0.036325
+2025-04-15
+236810
+2
+6672242
+42283
+0.035492
+2024-12-06
+165901
+5
+4858294
+41843
+0.034148
+2025-04-17
+215234
+4
+6475512
+42039
+0.033238
+2023-12-08
+153490
+5
+4635929
+43988
+0.033109
+The repetitions seem to follow the general spatial distribution, see Figure 5. The most active area is Budapest, more specifically the downtown, and that is where the most repetition happens. Spatial pattern could be ruled out.
+">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no"><meta property="og:url" content="https://anetilab.github.io/wp7_data_processing/docs/duplicates/">
+	<meta property="og:site_name" content="Documentation">
+	<meta property="og:title" content="Documentation">
+	<meta property="og:description" content="The mobility data is checked against duplicated pings. A ping is considered duplicated, or repeated when a device has appearances when the time (HH:MM:SS) and the latitude/longitude pair is the same, however the date differs. The location uses seven decimals, which could represent 11.1 mm at the Equator [1]. See a comparison table about the precision at the Wikipedia.
+Figure 1 shows the trajectory of a device on 21 January 2024 (left) another trajectory recorded on 7 March 2025 (right). Considering that all the 514 pings have the same timestamp and the same coordinates but associated to a different day, it is safe to say that the trajectory is repeated.
+Figure 1. Repeated trajectory of device &#39;1022997&#39; consisting of 514 pings. For checking for duplicated pings, I also considered the location method column of the raw data, whocg could be either gps, fused, wifi, or cell. The rational behind this is wifi or cell methods could, in theory, cause locations duplicates as the geographic location is not supposed to change (mnuch). On the other hand, the geographic location and the time should not really be duplicated, specifically not for trajectories (set of pings). Table 1 shows the distribution of duplicated by location method. It cannot be said that one type is responsible for the duplicates. I thought is might be interesting to see if there is some connection by the device_aid_type (OS), but there isn’t (Table 2).
+Table 1. Duplicated pings by location method. location_method count fused
+8016687
+wifi
+1210
+gps
+23817215
+Table 2. Duplicated pings by OS type. device_aid_type count AAID (Android)
+26202326
+IDFA (iOS)
+5632786
+94.967% of the duplicates appears again with a difference dividable by 7. The day of week distribution is shown in Figure 2, almost every second duplicate (47.9%) is occurs in a week. The 45.4% of every duplicate is appears exactly after seven days, but 15.6% is repeated after a year. Although there are some duplicates after two years, this is not significant (0.06%). the lack of late repetition rate could be explained by the non-continguous temporal coverage (see Figure 4 for a calendar overview). The weekday holidays have in average 49830 duplicates, whereas the full weekday mean is 54101. The difference is Weekends that were counted as workdays 74708 duplicates, which in, on the other hand significantly larger not only than the overall weekend mean (47043) but also than the overall weekday mean as well (54101).
+Because of the majority of duplicates repeaded after a seven-divisable day, 94.93% of the duplicates have the same day of week. The duplicates are distributed roughly evenly between the day of week (Figure 3).
+Figure 2. Day difference distribution Figure 3. Repetition by day of week Figure 4. Number of duplicates during the observation period. The daily minimum is 634, while the daily maximum is 236,810. Figure 5. Spatial distribution of the duplicates. In the whole observation area (left), and in Budapest (right). Aggregated to H3 level 8 hexagons. Repetitions occurs on basically every day, Figure 4 shows its distribution across the observation period. The daily minimum is 634, while the daily maximum is 236,810. December 2024 and April 2025 are the most affected by duplicates compared to the daily number of activities (pings). Table 3 shows the five most affected days. The situation is worst in April 2025 and early May 2025, while the second half of 2025 still have duplicates, their distribution is even. For the whole observation period, the daily mean duplicates is 52188, with a standard deviation of 45910. From 1 July 2025, the daily mean duplicates is 13057, with a standard deviation of 4250. Considering this dataset, that could be the best quality for date-specific analysis.
+Table 3. Largest daily ratio of duplicated pings. date count dow records duplicates ratio 2024-12-13
+195767
+5
+5389249
+42861
+0.036325
+2025-04-15
+236810
+2
+6672242
+42283
+0.035492
+2024-12-06
+165901
+5
+4858294
+41843
+0.034148
+2025-04-17
+215234
+4
+6475512
+42039
+0.033238
+2023-12-08
+153490
+5
+4635929
+43988
+0.033109
+The repetitions seem to follow the general spatial distribution, see Figure 5. The most active area is Budapest, more specifically the downtown, and that is where the most repetition happens. Spatial pattern could be ruled out.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="docs">
+
+
+	<meta itemprop="name" content="Documentation">
+	<meta itemprop="description" content="The mobility data is checked against duplicated pings. A ping is considered duplicated, or repeated when a device has appearances when the time (HH:MM:SS) and the latitude/longitude pair is the same, however the date differs. The location uses seven decimals, which could represent 11.1 mm at the Equator [1]. See a comparison table about the precision at the Wikipedia.
+Figure 1 shows the trajectory of a device on 21 January 2024 (left) another trajectory recorded on 7 March 2025 (right). Considering that all the 514 pings have the same timestamp and the same coordinates but associated to a different day, it is safe to say that the trajectory is repeated.
+Figure 1. Repeated trajectory of device &#39;1022997&#39; consisting of 514 pings. For checking for duplicated pings, I also considered the location method column of the raw data, whocg could be either gps, fused, wifi, or cell. The rational behind this is wifi or cell methods could, in theory, cause locations duplicates as the geographic location is not supposed to change (mnuch). On the other hand, the geographic location and the time should not really be duplicated, specifically not for trajectories (set of pings). Table 1 shows the distribution of duplicated by location method. It cannot be said that one type is responsible for the duplicates. I thought is might be interesting to see if there is some connection by the device_aid_type (OS), but there isn’t (Table 2).
+Table 1. Duplicated pings by location method. location_method count fused
+8016687
+wifi
+1210
+gps
+23817215
+Table 2. Duplicated pings by OS type. device_aid_type count AAID (Android)
+26202326
+IDFA (iOS)
+5632786
+94.967% of the duplicates appears again with a difference dividable by 7. The day of week distribution is shown in Figure 2, almost every second duplicate (47.9%) is occurs in a week. The 45.4% of every duplicate is appears exactly after seven days, but 15.6% is repeated after a year. Although there are some duplicates after two years, this is not significant (0.06%). the lack of late repetition rate could be explained by the non-continguous temporal coverage (see Figure 4 for a calendar overview). The weekday holidays have in average 49830 duplicates, whereas the full weekday mean is 54101. The difference is Weekends that were counted as workdays 74708 duplicates, which in, on the other hand significantly larger not only than the overall weekend mean (47043) but also than the overall weekday mean as well (54101).
+Because of the majority of duplicates repeaded after a seven-divisable day, 94.93% of the duplicates have the same day of week. The duplicates are distributed roughly evenly between the day of week (Figure 3).
+Figure 2. Day difference distribution Figure 3. Repetition by day of week Figure 4. Number of duplicates during the observation period. The daily minimum is 634, while the daily maximum is 236,810. Figure 5. Spatial distribution of the duplicates. In the whole observation area (left), and in Budapest (right). Aggregated to H3 level 8 hexagons. Repetitions occurs on basically every day, Figure 4 shows its distribution across the observation period. The daily minimum is 634, while the daily maximum is 236,810. December 2024 and April 2025 are the most affected by duplicates compared to the daily number of activities (pings). Table 3 shows the five most affected days. The situation is worst in April 2025 and early May 2025, while the second half of 2025 still have duplicates, their distribution is even. For the whole observation period, the daily mean duplicates is 52188, with a standard deviation of 45910. From 1 July 2025, the daily mean duplicates is 13057, with a standard deviation of 4250. Considering this dataset, that could be the best quality for date-specific analysis.
+Table 3. Largest daily ratio of duplicated pings. date count dow records duplicates ratio 2024-12-13
+195767
+5
+5389249
+42861
+0.036325
+2025-04-15
+236810
+2
+6672242
+42283
+0.035492
+2024-12-06
+165901
+5
+4858294
+41843
+0.034148
+2025-04-17
+215234
+4
+6475512
+42039
+0.033238
+2023-12-08
+153490
+5
+4635929
+43988
+0.033109
+The repetitions seem to follow the general spatial distribution, see Figure 5. The most active area is Budapest, more specifically the downtown, and that is where the most repetition happens. Spatial pattern could be ruled out.">
+	<meta itemprop="wordCount" content="745">
+
+<title>Duplicates • Documentation</title>
+<link rel="icon" href="/wp7_data_processing/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/wp7_data_processing/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/wp7_data_processing/apple-touch-icon.png">
+
+<link rel="manifest" href="/wp7_data_processing/manifest.json">
+<link rel="canonical" href="https://anetilab.github.io/wp7_data_processing/docs/duplicates/">
+<link rel="stylesheet" href="/wp7_data_processing/book.min.d2a63061af208ea46d4a5088bdb2c8d297df14bbb9064b630ae0b63dcb664760.css" integrity="sha256-0qYwYa8gjqRtSlCIvbLI0pffFLu5BktjCuC2PctmR2A=" crossorigin="anonymous">
+
+
+
+  
+</head>
+
+<body dir="ltr" class="book-kind-page book-type-docs">
+  <div class="book-container flex">
+    
+<aside class="book-menu" aria-label="Menu">
+  <div class="book-menu-content">
+    
+  <nav>
+<div class="book-brand">
+  <a class="flex align-center" href="/wp7_data_processing/"><span>Documentation</span>
+  </a>
+</div>
+
+
+
+
+
+
+<ul><li><a href="https://www.dut-coline.org/" target="_blank" rel="noopener"><img src="/wp7_data_processing/svg/globe-solid-full.svg" height="20">COLINE</a></li><li><a href="https://github.com/ANETILab/wp7_data_processing" target="_blank" rel="noopener"><img src="/wp7_data_processing/svg/github-brands-solid-full.svg" height="20">Github</a></li></ul>
+
+
+
+
+
+
+  
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/wp7_data_processing/docs/data_engineering/" class="">
+      Data Engineering</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/wp7_data_processing/docs/duplicates/" class="active">
+      Duplicates</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</nav>
+
+
+
+
+  <script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script>
+
+
+
+  </div>
+</aside>
+ 
+
+    <header class="book-header hidden">
+      
+  <div class="flex align-center justify-between gap">
+  <input type="checkbox" class="toggle" id="menu-control" />
+  <label for="menu-control" aria-label="Menu">
+    <svg class="book-icon"><use href="/wp7_data_processing/iconset.min.90a7fd302dc1b9bc3c291688faee66a3e60a9209f59b89fa00669e35d6907b3f.svg#menu"></use></svg>
+  </label>
+
+  <div class="book-brand">
+  <a class="flex align-center" href="/wp7_data_processing/"><span>Documentation</span>
+  </a>
+</div>
+
+
+  
+  <input type="checkbox" class="toggle" id="toc-control" />
+  <label for="toc-control" aria-label="Table of Contents">
+    <svg class="book-icon"><use href="/wp7_data_processing/iconset.min.90a7fd302dc1b9bc3c291688faee66a3e60a9209f59b89fa00669e35d6907b3f.svg#toc"></use></svg>
+  </label>
+  
+</div>
+
+ 
+    </header>
+
+    <main class="book-page">
+      
+      
+  
+
+      
+  <article class="markdown book-article"><div id="preamble">
+<div class="sectionbody">
+<div class="paragraph normal">
+<p>The mobility data is checked against duplicated pings.
+A ping is considered duplicated, or repeated when a device has appearances when the time (HH:MM:SS) and the latitude/longitude pair is the same, however the date differs.
+The location uses seven decimals, which could represent 11.1 mm at the Equator <span class="citation">[<a href="#enwiki:1339225051">1</a>]</span>.
+See a comparison table about the precision at the <a href="https://en.wikipedia.org/wiki/Decimal_degrees#Precision">Wikipedia</a>.</p>
+</div>
+<div class="paragraph">
+<p><a href="#repeated_trajectory">Figure 1</a> shows the trajectory of a device on 21 January 2024 (left) another trajectory recorded on 7 March 2025 (right).
+Considering that all the 514 pings have the same timestamp and the same coordinates but associated to a different day, it is safe to say that the trajectory is repeated.</p>
+</div>
+<div id="repeated_trajectory" class="imageblock">
+<div class="content">
+<img src="/wp7_data_processing/figures/repeated_trajectory_1022997.png" alt="repeated trajectory 1022997"/>
+</div>
+<div class="title">Figure 1. Repeated trajectory of device &#39;1022997&#39; consisting of 514 pings.</div>
+</div>
+<div class="paragraph">
+<p>For checking for duplicated pings, I also considered the location method column of the raw data, whocg could be either <em>gps</em>, <em>fused</em>, <em>wifi</em>, or <em>cell</em>.
+The rational behind this is wifi or cell methods could, in theory, cause locations duplicates as the geographic location is not supposed to change (mnuch).
+On the other hand, the geographic location <em>and</em> the time should not really be duplicated, specifically not for trajectories (set of pings).
+<a href="#by_location_method">Table 1</a> shows the distribution of duplicated by location method.
+It cannot be said that one type is responsible for the duplicates.
+I thought is might be interesting to see if there is some connection by the device_aid_type (OS), but there isn’t (<a href="#by_os_type">Table 2</a>).</p>
+</div>
+<table id="by_location_method" class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Duplicated pings by location method.</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">location_method</th>
+<th class="tableblock halign-right valign-top">count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">fused</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">8016687</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">wifi</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">1210</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">gps</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">23817215</p></td>
+</tr>
+</tbody>
+</table>
+<table id="by_os_type" class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 2. Duplicated pings by OS type.</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">device_aid_type</th>
+<th class="tableblock halign-right valign-top">count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AAID (Android)</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">26202326</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IDFA (iOS)</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">5632786</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>94.967% of the duplicates appears again with a difference dividable by 7.
+The day of week distribution is shown in <a href="#day_difference_distribution">Figure 2</a>, almost every second duplicate (47.9%) is occurs in a week.
+The 45.4% of every duplicate is appears exactly after seven days, but 15.6% is repeated after a year.
+Although there are some duplicates after two years, this is not significant (0.06%).
+the lack of late repetition rate could be explained by the non-continguous temporal coverage (see <a href="#number_of_duplicates">Figure 4</a> for a calendar overview).
+The weekday holidays have in average 49830 duplicates, whereas the full weekday mean is 54101.
+The difference is
+Weekends that were counted as workdays 74708 duplicates, which in, on the other hand significantly larger not only than the overall weekend mean (47043) but also than the overall weekday mean as well (54101).</p>
+</div>
+<div class="paragraph">
+<p>Because of the majority of duplicates repeaded after a seven-divisable day, 94.93% of the duplicates have the same day of week.
+The duplicates are distributed roughly evenly between the day of week (<a href="#repetition_by_dow">Figure 3</a>).</p>
+</div>
+<table class="tableblock frame-none grid-none stretch">
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div id="day_difference_distribution" class="imageblock">
+<div class="content">
+<img src="/wp7_data_processing/figures/day_difference_distribution.png" alt="day difference distribution"/>
+</div>
+<div class="title">Figure 2. Day difference distribution</div>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div id="repetition_by_dow" class="imageblock">
+<div class="content">
+<img src="/wp7_data_processing/figures/repetition_by_dow.png" alt="repetition by dow"/>
+</div>
+<div class="title">Figure 3. Repetition by day of week</div>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<div id="number_of_duplicates" class="imageblock">
+<div class="content">
+<img src="/wp7_data_processing/figures/number_of_duplicates.png" alt="number of duplicates"/>
+</div>
+<div class="title">Figure 4. Number of duplicates during the observation period. The daily minimum is 634, while the daily maximum is 236,810.</div>
+</div>
+<div id="spatial_distribution_of_duplicates" class="imageblock">
+<div class="content">
+<img src="/wp7_data_processing/figures/spatial_distribution_of_duplicates.png" alt="spatial distribution of duplicates"/>
+</div>
+<div class="title">Figure 5. Spatial distribution of the duplicates. In the whole observation area (left), and in Budapest (right). Aggregated to H3 level 8 hexagons.</div>
+</div>
+<div class="paragraph">
+<p>Repetitions occurs on basically every day, <a href="#number_of_duplicates">Figure 4</a> shows its distribution across the observation period.
+The daily minimum is 634, while the daily maximum is 236,810.
+December 2024 and April 2025 are the most affected by duplicates compared to the daily number of activities (pings).
+<a href="#duplication_ratio_in_day">Table 3</a> shows the five most affected days.
+The situation is worst in April 2025 and early May 2025, while the second half of 2025 still have duplicates, their distribution is even.
+For the whole observation period, the daily mean duplicates is 52188, with a standard deviation of 45910.
+From 1 July 2025, the daily mean duplicates is 13057, with a standard deviation of 4250.
+Considering this dataset, that could be the best quality for date-specific analysis.</p>
+</div>
+<table id="duplication_ratio_in_day" class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 3. Largest daily ratio of duplicated pings.</caption>
+<colgroup>
+<col style="width: 18.1818%;"/>
+<col style="width: 18.1818%;"/>
+<col style="width: 9.0909%;"/>
+<col style="width: 18.1818%;"/>
+<col style="width: 18.1818%;"/>
+<col style="width: 18.1819%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">date</th>
+<th class="tableblock halign-right valign-top">count</th>
+<th class="tableblock halign-right valign-top">dow</th>
+<th class="tableblock halign-right valign-top">records</th>
+<th class="tableblock halign-right valign-top">duplicates</th>
+<th class="tableblock halign-right valign-top">ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2024-12-13</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">195767</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">5389249</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">42861</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">0.036325</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2025-04-15</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">236810</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">6672242</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">42283</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">0.035492</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2024-12-06</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">165901</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">4858294</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">41843</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">0.034148</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2025-04-17</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">215234</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">4</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">6475512</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">42039</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">0.033238</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2023-12-08</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">153490</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">4635929</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">43988</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">0.033109</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The repetitions seem to follow the general spatial distribution, see <a href="#spatial_distribution_of_duplicates">Figure 5</a>.
+The most active area is Budapest, more specifically the downtown, and that is where the most repetition happens.
+Spatial pattern could be ruled out.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_other_cities">1. Other cities</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Before purchasing data for Budapest, 14-day samples for two other cities (Copenhagen and Vienna) were obtained from April 2025.
+Repeated trajectories can be found in both samples, see <a href="#repetition_copenhagen">Figure 6</a> and <a href="#repetition_vienna">Figure 7</a> for Copenhagen and Vienna respectively.</p>
+</div>
+<table class="tableblock frame-none grid-none stretch">
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div id="repetition_copenhagen" class="imageblock">
+<div class="content">
+<img src="/wp7_data_processing/figures/repeated_trajectory_81957.png" alt="repeated trajectory 81957"/>
+</div>
+<div class="title">Figure 6. Repetition in Copenhagen</div>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div id="repetition_vienna" class="imageblock">
+<div class="content">
+<img src="/wp7_data_processing/figures/repeated_trajectory_66074.png" alt="repeated trajectory 66074"/>
+</div>
+<div class="title">Figure 7. Repetition in Vienna</div>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</article>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+
+<div>
+
+</div>
+
+<div>
+
+</div>
+
+</div>
+
+<div class="flex flex-wrap justify-between">
+    <span>
+    
+      <a href="/wp7_data_processing/docs/data_engineering/" class="flex align-center">
+        <svg class="book-icon" aria-hidden="true"><use href="/wp7_data_processing/iconset.min.90a7fd302dc1b9bc3c291688faee66a3e60a9209f59b89fa00669e35d6907b3f.svg#backward"></use></svg>
+        <span>Data Engineering</span>
+      </a>
+    
+    </span>
+    <span>
+    
+    </span>
+  </div>
+
+ 
+        
+  
+ 
+        
+        
+  
+  <div class="book-copyright flex justify-center">
+    <small>Documentation - © Gergő Pintér <a href="https://creativecommons.org/licenses/by/4.0/legalcode">CC BY 4.0</a></small>
+
+  </div>
+  
+ 
+        
+  
+    <script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay" aria-hidden="true"></label>
+    </main>
+
+    
+  
+  <aside class="book-toc" aria-label="Table of Contents">
+    <div class="book-toc-content">
+      
+  
+
+
+
+
+
+
+
+
+    </div>
+  </aside>
+  
+ 
+  </div>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
